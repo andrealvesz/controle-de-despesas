@@ -30,10 +30,11 @@
     "zustand": "latest"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "^0.86.3",
     "@testing-library/react-native": "latest",
     "@types/jest": "latest",
     "@types/react": "latest",
-    "eslint": "latest",
+    "eslint": "^9.39.5",
     "eslint-config-expo": "latest",
     "eslint-config-prettier": "latest",
     "jest": "latest",

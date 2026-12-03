@@ -79,4 +79,9 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    // O layout raiz monta o QueryClientProvider, então importa o client direto.
+    files: ['app/_layout.tsx'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [featurePublicApi] }] },
+  },
 ]);

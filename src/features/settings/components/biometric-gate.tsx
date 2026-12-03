@@ -25,6 +25,8 @@ export function BiometricGate({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // setUnlocked só roda após o await da biometria (assíncrono), não de forma síncrona.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (hydrated && biometricLock && !unlocked) void authenticate();
   }, [hydrated, biometricLock, unlocked, authenticate]);
 
