@@ -1,0 +1,58 @@
+{
+  "name": "controle-de-despesas",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "latest",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@tanstack/react-query": "latest",
+    "axios": "latest",
+    "expo": "latest",
+    "expo-constants": "latest",
+    "expo-linking": "latest",
+    "expo-local-authentication": "latest",
+    "expo-router": "latest",
+    "expo-status-bar": "latest",
+    "react": "19.3.0",
+    "react-native": "latest",
+    "react-native-safe-area-context": "latest",
+    "react-native-screens": "latest",
+    "zustand": "latest"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "latest",
+    "@types/jest": "latest",
+    "@types/react": "latest",
+    "eslint": "latest",
+    "eslint-config-expo": "latest",
+    "eslint-config-prettier": "latest",
+    "jest": "latest",
+    "jest-expo": "latest",
+    "prettier": "latest",
+    "react-test-renderer": "latest",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/jest.setup.ts"
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/.expo/"
+    ]
+  }
+}

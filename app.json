@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Controle de Despesas",
+    "slug": "controle-de-despesas",
+    "version": "1.0.0",
+    "scheme": "controle-de-despesas",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.andrealves.controledespesas"
+    },
+    "android": {
+      "package": "com.andrealves.controledespesas"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use o Face ID para desbloquear o Controle de Despesas."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
