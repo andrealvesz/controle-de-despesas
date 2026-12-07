@@ -9,7 +9,10 @@ import {
   useMonthSummary,
   useMonthTransactions,
   useTogglePaid,
+  useTransactions,
 } from '@/features/transactions';
+import { useAccounts } from '@/features/accounts';
+import { useCategories } from '@/features/categories';
 import { MoneyText, PrivacyButton } from '@/features/settings';
 import {
   Button,
@@ -17,12 +20,16 @@ import {
   ChipRow,
   EmptyState,
   HeaderNote,
+  ReadError,
   ScreenHeader,
+  Skeleton,
+  SkeletonRows,
   StatusStrip,
   headerValueStyle,
 } from '@/shared/components';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 import { monthName, todayISO } from '@/shared/utils/date';
+import { readState } from '@/shared/utils/read-state';
 
 type Filter = 'all' | 'expense' | 'income' | 'pending';
 
@@ -38,6 +45,7 @@ export default function TransactionsScreen() {
   const monthKey = useMonthStore((s) => s.monthKey);
   const { data: transactions } = useMonthTransactions(monthKey);
   const labels = useLabels();
+  const read = readState(useTransactions(), useAccounts(), useCategories());
   const togglePaid = useTogglePaid();
   const summary = useMonthSummary(monthKey);
   const [filter, setFilter] = useState<Filter>('all');
@@ -70,19 +78,25 @@ export default function TransactionsScreen() {
             <ScreenHeader
               title="Lançamentos"
               action={<PrivacyButton color={colors.onNight} />}
-              label={`Saiu em ${monthName(monthKey)}`}
+              label={read.failed ? undefined : `Saiu em ${monthName(monthKey)}`}
               value={
-                <MoneyText
-                  cents={summary.expenseCents}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={headerValueStyle}
-                />
+                read.loading ? (
+                  <Skeleton onNight height={headerValueStyle.lineHeight} width="70%" />
+                ) : read.failed ? null : (
+                  <MoneyText
+                    cents={summary.expenseCents}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={headerValueStyle}
+                  />
+                )
               }
             >
-              <HeaderNote prefix="Entrou">
-                <MoneyText cents={summary.incomeCents} />
-              </HeaderNote>
+              {read.ready ? (
+                <HeaderNote prefix="Entrou">
+                  <MoneyText cents={summary.incomeCents} />
+                </HeaderNote>
+              ) : null}
               <TextInput
                 value={search}
                 onChangeText={setSearch}
@@ -107,11 +121,22 @@ export default function TransactionsScreen() {
             </View>
           </View>
         }
-        data={visible}
+        data={read.ready ? visible : []}
         keyExtractor={(t) => t.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <EmptyState title="Nenhum lançamento" hint="Toque em “Novo lançamento” para começar." />
+          <View style={styles.row}>
+            {read.failed ? (
+              <ReadError onRetry={read.retry} />
+            ) : read.loading ? (
+              <SkeletonRows count={5} />
+            ) : (
+              <EmptyState
+                title="Nenhum lançamento"
+                hint="Toque em “Novo lançamento” para começar."
+              />
+            )}
+          </View>
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
@@ -126,10 +151,12 @@ export default function TransactionsScreen() {
           </View>
         )}
       />
-      <View style={styles.footer}>
-        <Text style={styles.footerHint}>Hoje: {today.split('-').reverse().join('/')}</Text>
-        <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
-      </View>
+      {read.ready ? (
+        <View style={styles.footer}>
+          <Text style={styles.footerHint}>Hoje: {today.split('-').reverse().join('/')}</Text>
+          <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
+        </View>
+      ) : null}
     </View>
   );
 }

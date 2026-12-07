@@ -8,7 +8,7 @@ type Props = {
   /** Botão à direita do título (ex.: ocultar valores). */
   action?: ReactNode;
   /** Frase que apresenta o valor, ex.: "Hoje você tem". */
-  label: string;
+  label?: string;
   /** Valor principal. A tela passa o componente que sabe ocultá-lo. */
   value?: ReactNode;
   /** Complemento abaixo do valor: busca, nota, gráfico ou divisórias de mês. */
@@ -25,7 +25,7 @@ export function ScreenHeader({ title, action, label, value, children }: Props) {
         </Text>
         {action}
       </View>
-      <Text style={styles.label}>{label}</Text>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
       {value}
       {children}
     </View>

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAccounts } from '@/features/accounts';
+import { useCategories } from '@/features/categories';
 import { MoneyText, PrivacyButton, useSettingsStore } from '@/features/settings';
 import {
   DueList,
@@ -14,17 +15,22 @@ import {
   useMonthSummary,
   useMonthTransactions,
   useTogglePaid,
+  useTransactions,
 } from '@/features/transactions';
 import {
   Button,
   EmptyState,
   HeaderNote,
+  ReadError,
   ScreenHeader,
+  Skeleton,
+  SkeletonRows,
   StatusStrip,
   headerValueStyle,
 } from '@/shared/components';
 import { colors, fonts, spacing, typography } from '@/shared/theme';
 import { currentMonthKey } from '@/shared/utils/date';
+import { readState } from '@/shared/utils/read-state';
 
 function scoreLabel(score: number): string {
   if (score >= 75) return 'Excelente';
@@ -41,6 +47,7 @@ export default function SummaryScreen() {
   const labels = useLabels();
   const togglePaid = useTogglePaid();
   const accounts = useAccounts();
+  const read = readState(accounts, useTransactions(), useCategories());
   const days = useDailyBalances(monthKey);
   const due = useDueTransactions(monthKey);
   const privacyMode = useSettingsStore((s) => s.privacyMode);
@@ -51,7 +58,7 @@ export default function SummaryScreen() {
   const openTransaction = (id: string) => router.push({ pathname: '/transaction', params: { id } });
 
   const current = currentMonthKey();
-  const firstUse = accounts.isSuccess && accounts.data.length === 0;
+  const firstUse = read.ready && accounts.data?.length === 0;
   // O topo fala do mês escolhido: fechamento, saldo de hoje ou previsão.
   const hero =
     monthKey < current
@@ -67,9 +74,11 @@ export default function SummaryScreen() {
         <ScreenHeader
           title="Resumo"
           action={<PrivacyButton color={colors.onNight} />}
-          label={firstUse ? 'Comece cadastrando uma conta' : hero.label}
+          label={read.failed ? undefined : firstUse ? 'Comece cadastrando uma conta' : hero.label}
           value={
-            firstUse || !accounts.isSuccess ? null : (
+            read.loading ? (
+              <Skeleton onNight height={headerValueStyle.lineHeight} width="70%" />
+            ) : read.failed || firstUse ? null : (
               <MoneyText
                 cents={hero.cents}
                 numberOfLines={1}
@@ -87,7 +96,7 @@ export default function SummaryScreen() {
                 onPress={() => router.push('/account')}
               />
             </View>
-          ) : monthKey === current ? (
+          ) : read.ready && monthKey === current ? (
             <HeaderNote prefix="Fecha o mês com">
               <MoneyText cents={summary.forecastCents} />
             </HeaderNote>
@@ -95,58 +104,69 @@ export default function SummaryScreen() {
           <MonthSelector />
         </ScreenHeader>
         <View style={styles.content}>
-          {accounts.isSuccess && !firstUse ? (
+          {read.failed ? (
+            <ReadError onRetry={read.retry} />
+          ) : read.loading ? (
             <>
-              <MonthLine days={days} hidden={privacyMode} />
-              <DueList
-                overdue={due.overdue}
-                upcoming={due.upcoming}
-                emptyText={
-                  monthKey < current ? 'Nada pendente neste mês' : 'Nada vence até o fim do mês'
-                }
-                onPress={openTransaction}
-                onTogglePaid={togglePaid}
-              />
+              <Skeleton height={112} />
+              <SkeletonRows />
             </>
-          ) : null}
+          ) : (
+            <>
+              {!firstUse ? (
+                <>
+                  <MonthLine days={days} hidden={privacyMode} />
+                  <DueList
+                    overdue={due.overdue}
+                    upcoming={due.upcoming}
+                    emptyText={
+                      monthKey < current ? 'Nada pendente neste mês' : 'Nada vence até o fim do mês'
+                    }
+                    onPress={openTransaction}
+                    onTogglePaid={togglePaid}
+                  />
+                </>
+              ) : null}
 
-          <View style={styles.totals}>
-            <Text style={styles.total}>
-              Entrou <MoneyText cents={summary.incomeCents} style={styles.income} />
-            </Text>
-            <Text style={styles.total}>
-              Saiu <MoneyText cents={summary.expenseCents} style={styles.strong} />
-            </Text>
-          </View>
-          {summary.healthScore !== null ? (
-            <Text style={styles.health}>
-              Saúde financeira: {summary.healthScore}/100, {scoreLabel(summary.healthScore)}
-            </Text>
-          ) : null}
+              <View style={styles.totals}>
+                <Text style={styles.total}>
+                  Entrou <MoneyText cents={summary.incomeCents} style={styles.income} />
+                </Text>
+                <Text style={styles.total}>
+                  Saiu <MoneyText cents={summary.expenseCents} style={styles.strong} />
+                </Text>
+              </View>
+              {summary.healthScore !== null ? (
+                <Text style={styles.health}>
+                  Saúde financeira: {summary.healthScore}/100, {scoreLabel(summary.healthScore)}
+                </Text>
+              ) : null}
 
-          <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
+              <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
 
-          {transactions.length === 0 ? (
-            <EmptyState
-              title="Nada por aqui ainda"
-              hint="Crie uma conta na aba Contas e faça seu primeiro lançamento."
-            />
-          ) : recent.length > 0 ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Últimos lançamentos</Text>
-              {recent.map((t) => (
-                <TransactionItem
-                  key={t.id}
-                  transaction={t}
-                  categoryLabel={labels.categoryLabel(t.categoryId)}
-                  accountName={labels.accountName(t.accountId)}
-                  isCardPurchase={labels.isCard(t.accountId)}
-                  onPress={() => openTransaction(t.id)}
-                  onTogglePaid={() => togglePaid(t)}
+              {transactions.length === 0 ? (
+                <EmptyState
+                  title="Nada por aqui ainda"
+                  hint="Crie uma conta na aba Contas e faça seu primeiro lançamento."
                 />
-              ))}
-            </View>
-          ) : null}
+              ) : recent.length > 0 ? (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>Últimos lançamentos</Text>
+                  {recent.map((t) => (
+                    <TransactionItem
+                      key={t.id}
+                      transaction={t}
+                      categoryLabel={labels.categoryLabel(t.categoryId)}
+                      accountName={labels.accountName(t.accountId)}
+                      isCardPurchase={labels.isCard(t.accountId)}
+                      onPress={() => openTransaction(t.id)}
+                      onTogglePaid={() => togglePaid(t)}
+                    />
+                  ))}
+                </View>
+              ) : null}
+            </>
+          )}
         </View>
       </ScrollView>
     </View>

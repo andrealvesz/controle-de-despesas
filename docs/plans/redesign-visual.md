@@ -430,7 +430,7 @@ REALITY: pr-count pass um PR docs/plans/redesign-visual.md:1
 | 4 | registra um gasto | rapidez | valor em destaque e lançamento rápido |
 
 ### Tarefas de design
-- [ ] **D-T1 (P1, humano ~3h / CC ~15min)**: skeleton e erro de leitura. Origem: D9, D10. Verificar: testes dos dois estados.
+- [x] **D-T1 (P1, humano ~3h / CC ~15min)**: skeleton e erro de leitura. Origem: D9, D10. Verificar: testes dos dois estados.
 - [x] **D-T2 (P1, humano ~1h / CC ~5min)**: primeiro uso do Resumo. Origem: D8. Verificar: teste sem contas.
 - [ ] **D-T3 (P2, humano ~4h / CC ~20min)**: formulários com valor em destaque. Origem: D11. Verificar: criar e editar no aparelho.
 - [ ] **D-T4 (P2, humano ~2h / CC ~10min)**: áreas de toque e fonte ampliada. Origem: D12. Verificar: aparelho com fonte grande.

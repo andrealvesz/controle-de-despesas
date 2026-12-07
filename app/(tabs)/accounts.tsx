@@ -1,24 +1,29 @@
 import { useRouter } from 'expo-router';
 import { Alert, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
-import { ACCOUNT_TYPE_LABELS, BalanceSplit } from '@/features/accounts';
+import { ACCOUNT_TYPE_LABELS, BalanceSplit, useAccounts } from '@/features/accounts';
 import { MoneyText, PrivacyButton, useSettingsStore } from '@/features/settings';
 import { SyncCard } from '@/features/sync';
-import { useAccountBalances, useCsvBuilder } from '@/features/transactions';
+import { useAccountBalances, useCsvBuilder, useTransactions } from '@/features/transactions';
 import {
   Button,
   Card,
   EmptyState,
+  ReadError,
   ScreenHeader,
+  Skeleton,
+  SkeletonRows,
   StatusStrip,
   headerValueStyle,
 } from '@/shared/components';
 import { colors, fonts, spacing, typography } from '@/shared/theme';
+import { readState } from '@/shared/utils/read-state';
 
 export default function AccountsScreen() {
   const router = useRouter();
   const balances = useAccountBalances();
   const buildCsv = useCsvBuilder();
   const settings = useSettingsStore();
+  const read = readState(useAccounts(), useTransactions());
 
   const cash = balances.filter((b) => b.account.type !== 'credit_card');
   const totalCents = cash.reduce((sum, b) => sum + b.balanceCents, 0);
@@ -38,14 +43,18 @@ export default function AccountsScreen() {
         <ScreenHeader
           title="Contas"
           action={<PrivacyButton color={colors.onNight} />}
-          label="Nas suas contas"
+          label={read.failed ? undefined : 'Nas suas contas'}
           value={
-            <MoneyText
-              cents={totalCents}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={headerValueStyle}
-            />
+            read.loading ? (
+              <Skeleton onNight height={headerValueStyle.lineHeight} width="70%" />
+            ) : read.failed ? null : (
+              <MoneyText
+                cents={totalCents}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={headerValueStyle}
+              />
+            )
           }
         >
           <View style={styles.headerEnd}>
@@ -60,9 +69,13 @@ export default function AccountsScreen() {
           </View>
         </ScreenHeader>
         <View style={styles.content}>
-          <Button title="+ Nova conta ou cartão" onPress={() => router.push('/account')} />
+          {read.failed ? <ReadError onRetry={read.retry} /> : null}
+          {read.loading ? <SkeletonRows count={3} /> : null}
+          {read.ready ? (
+            <Button title="+ Nova conta ou cartão" onPress={() => router.push('/account')} />
+          ) : null}
 
-          {balances.length === 0 ? (
+          {!read.ready ? null : balances.length === 0 ? (
             <EmptyState
               title="Nenhuma conta ainda"
               hint="Cadastre contas, carteira ou cartões de crédito."
@@ -119,11 +132,13 @@ export default function AccountsScreen() {
             })
           )}
 
-          <Button
-            title="Gerenciar categorias"
-            variant="secondary"
-            onPress={() => router.push('/categories')}
-          />
+          {read.ready ? (
+            <Button
+              title="Gerenciar categorias"
+              variant="secondary"
+              onPress={() => router.push('/categories')}
+            />
+          ) : null}
 
           <Text style={styles.section}>Conta e sincronização</Text>
           <SyncCard onLoginPress={() => router.push('/login')} />
@@ -139,11 +154,13 @@ export default function AccountsScreen() {
               <Switch value={settings.biometricLock} onValueChange={settings.setBiometricLock} />
             </View>
           </Card>
-          <Button
-            title="Exportar lançamentos (CSV)"
-            variant="secondary"
-            onPress={() => void exportCsv()}
-          />
+          {read.ready ? (
+            <Button
+              title="Exportar lançamentos (CSV)"
+              variant="secondary"
+              onPress={() => void exportCsv()}
+            />
+          ) : null}
         </View>
       </ScrollView>
     </View>

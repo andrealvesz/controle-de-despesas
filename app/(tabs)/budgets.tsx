@@ -1,26 +1,38 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BudgetItem, useBudgetProgress, useRemoveBudget, useSetBudget } from '@/features/budgets';
+import {
+  BudgetItem,
+  useBudgetProgress,
+  useBudgets,
+  useRemoveBudget,
+  useSetBudget,
+} from '@/features/budgets';
 import { CategoryChips, useCategories } from '@/features/categories';
 import { MoneyText, PrivacyButton } from '@/features/settings';
-import { MonthSelector, useMonthStore } from '@/features/transactions';
+import { MonthSelector, useMonthStore, useTransactions } from '@/features/transactions';
 import {
   Button,
   Card,
   EmptyState,
   Field,
   HeaderNote,
+  ReadError,
   ScreenHeader,
+  Skeleton,
+  SkeletonRows,
   StatusStrip,
   headerValueStyle,
 } from '@/shared/components';
 import { colors, spacing, typography } from '@/shared/theme';
 import { parseToCents } from '@/shared/utils/money';
+import { readState } from '@/shared/utils/read-state';
 
 export default function BudgetsScreen() {
   const monthKey = useMonthStore((s) => s.monthKey);
   const progress = useBudgetProgress(monthKey);
-  const { data: categories = [] } = useCategories();
+  const categoriesQuery = useCategories();
+  const categories = categoriesQuery.data ?? [];
+  const read = readState(useBudgets(), useTransactions(), categoriesQuery);
   const setBudget = useSetBudget();
   const removeBudget = useRemoveBudget();
 
@@ -55,14 +67,18 @@ export default function BudgetsScreen() {
           title="Orçamentos"
           action={<PrivacyButton color={colors.onNight} />}
           label={
-            progress.length === 0
-              ? 'Defina um orçamento'
-              : remainingCents < 0
-                ? 'Passou do orçamento em'
-                : 'Ainda pode gastar'
+            read.failed
+              ? undefined
+              : read.ready && progress.length === 0
+                ? 'Defina um orçamento'
+                : remainingCents < 0
+                  ? 'Passou do orçamento em'
+                  : 'Ainda pode gastar'
           }
           value={
-            progress.length === 0 ? null : (
+            read.loading ? (
+              <Skeleton onNight height={headerValueStyle.lineHeight} width="70%" />
+            ) : read.failed || progress.length === 0 ? null : (
               <MoneyText
                 cents={Math.abs(remainingCents)}
                 numberOfLines={1}
@@ -72,7 +88,7 @@ export default function BudgetsScreen() {
             )
           }
         >
-          {exceeded.length > 0 ? (
+          {read.ready && exceeded.length > 0 ? (
             <HeaderNote alert>
               {exceeded.length === 1
                 ? `${exceededName ?? 'Uma categoria'} estourou`
@@ -82,7 +98,11 @@ export default function BudgetsScreen() {
           <MonthSelector />
         </ScreenHeader>
         <View style={styles.content}>
-          {progress.length === 0 ? (
+          {read.failed ? (
+            <ReadError onRetry={read.retry} />
+          ) : read.loading ? (
+            <SkeletonRows count={3} />
+          ) : progress.length === 0 ? (
             <EmptyState
               title="Nenhum orçamento"
               hint="Defina um limite mensal por categoria abaixo."
@@ -98,27 +118,31 @@ export default function BudgetsScreen() {
             ))
           )}
 
-          <Card style={styles.form}>
-            <Text style={styles.title}>Definir limite mensal</Text>
-            <View style={styles.group}>
-              <CategoryChips
-                categories={categories}
-                kind="expense"
-                value={categoryId}
-                onChange={setCategoryId}
+          {read.ready ? (
+            <Card style={styles.form}>
+              <Text style={styles.title}>Definir limite mensal</Text>
+              <View style={styles.group}>
+                <CategoryChips
+                  categories={categories}
+                  kind="expense"
+                  value={categoryId}
+                  onChange={setCategoryId}
+                />
+              </View>
+              <Field
+                label="Limite"
+                value={limit}
+                onChangeText={setLimit}
+                keyboardType="decimal-pad"
+                placeholder="0,00"
               />
-            </View>
-            <Field
-              label="Limite"
-              value={limit}
-              onChangeText={setLimit}
-              keyboardType="decimal-pad"
-              placeholder="0,00"
-            />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <Button title="Salvar orçamento" onPress={save} />
-            <Text style={styles.hint}>Se a categoria já tem orçamento, o limite é atualizado.</Text>
-          </Card>
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              <Button title="Salvar orçamento" onPress={save} />
+              <Text style={styles.hint}>
+                Se a categoria já tem orçamento, o limite é atualizado.
+              </Text>
+            </Card>
+          ) : null}
         </View>
       </ScrollView>
     </View>
