@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   },
   name: { color: colors.ink, ...typography.body },
   remove: { color: colors.expense, ...typography.caption },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
 });

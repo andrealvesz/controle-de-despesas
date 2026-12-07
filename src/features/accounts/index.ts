@@ -1,5 +1,6 @@
 export { AccountChips } from './components/account-chips';
 export { AccountForm } from './components/account-form';
+export { BalanceSplit } from './components/balance-split';
 export {
   accountsKey,
   useAccounts,

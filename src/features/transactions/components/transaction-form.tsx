@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   group: { gap: spacing.sm },
   label: { color: colors.inkMuted, ...typography.label },
   hint: { color: colors.inkMuted, ...typography.caption },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   switchLabel: { color: colors.ink, ...typography.body },
 });

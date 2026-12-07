@@ -4,21 +4,16 @@ import { colors } from '@/shared/theme';
 import { useSettingsStore } from '../store/settings-store';
 
 /** Botão de olho para ocultar/mostrar valores (cabeçalho das telas). */
-export function PrivacyButton() {
+export function PrivacyButton({ color = colors.ink }: { color?: string }) {
   const privacyMode = useSettingsStore((s) => s.privacyMode);
   const setPrivacyMode = useSettingsStore((s) => s.setPrivacyMode);
   return (
     <Pressable
       accessibilityLabel={privacyMode ? 'Mostrar valores' : 'Ocultar valores'}
       onPress={() => setPrivacyMode(!privacyMode)}
-      hitSlop={12}
-      style={{ paddingHorizontal: 16 }}
+      style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Ionicons
-        name={privacyMode ? 'eye-off-outline' : 'eye-outline'}
-        size={22}
-        color={colors.ink}
-      />
+      <Ionicons name={privacyMode ? 'eye-off-outline' : 'eye-outline'} size={22} color={color} />
     </Pressable>
   );
 }

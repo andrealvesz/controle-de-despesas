@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mockup: opções de cor (dados fictícios)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 32px; background: #cfd0d4; color: #1c1e26; font: 15px/1.45 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
+  main { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .phone { width: 300px; height: 640px; border-radius: 32px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  header { background: var(--head); color: var(--on); padding: 22px 16px 0; }
+  .top { font-weight: 600; }
+  .say { margin: 18px 0 2px; opacity: .85; }
+  .big { font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  .note { margin: 8px 0 16px; }
+  .note b { background: var(--chip); padding: 3px 8px; border-radius: 6px; }
+  .months { display: flex; gap: 4px; }
+  .months span { flex: 1; text-align: center; padding: 11px 0; border-radius: 10px 10px 0 0; background: var(--chip); }
+  .months span.on { background: #fff; color: #1c1e26; font-weight: 800; }
+  .body { padding: 16px; flex: 1; }
+  .line { display: flex; align-items: flex-end; gap: 2px; height: 76px; }
+  .line i { flex: 1; background: var(--future); }
+  .line i.past { background: var(--act); }
+  .line i.today { background: #1c1e26; }
+  h3 { margin: 22px 0 2px; font-size: 16px; }
+  .row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #e7e8ec; }
+  .btn { background: var(--act); color: #fff; text-align: center; font-weight: 600; padding: 13px; border-radius: 8px; margin-top: 18px; }
+  nav { display: flex; margin: 0 10px 14px; padding: 6px; border-radius: 20px; background: var(--bar); }
+  nav span { flex: 1; text-align: center; font-size: 9.5px; font-weight: 600; color: #c3c5d0; padding: 13px 0; border-radius: 14px; }
+  nav span.on { background: var(--act); color: #fff; }
+</style>
+</head>
+<body>
+<main></main>
+<script>
+  const options = [
+    ['1. Azul-noite', { head: '#25335C', on: '#fff', chip: 'rgba(255,255,255,.13)', act: '#35508F', future: '#8393BD', bar: '#1A2238' }],
+    ['2. Grafite', { head: '#23252D', on: '#fff', chip: 'rgba(255,255,255,.12)', act: '#3F5BA9', future: '#8797C8', bar: '#23252D' }],
+    ['3. Claro', { head: '#ECEEF4', on: '#1c1e26', chip: 'rgba(37,51,92,.09)', act: '#33498A', future: '#8393BD', bar: '#23252D' }],
+    ['4. Ameixa', { head: '#46304F', on: '#fff', chip: 'rgba(255,255,255,.13)', act: '#6B4778', future: '#A48BAE', bar: '#2B1F31' }],
+  ];
+  const days = [600,5600,5200,4700,4100,3600,3240,3240,3240,1740,1740,1740,1740,1740,1640,1640,1640,1640,1640,1430,1430,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180];
+  const line = days.map((v, i) => '<i class="' + (i < 6 ? 'past' : i === 6 ? 'today' : '') + '" style="height:' + v / 56 + '%"></i>').join('');
+  document.querySelector('main').innerHTML = options.map(([name, c]) =>
+    '<section><h2>' + name + '</h2><div class="phone" style="' + Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';') + '">' +
+    '<header><div class="top">Resumo</div><div class="say">Hoje você tem</div><div class="big">R$ 3.240,00</div>' +
+    '<div class="note">Fecha o mês com <b>R$ 1.180,00</b></div><div class="months"><span>Out</span><span>Nov</span><span class="on">Dez</span><span>Jan</span></div></header>' +
+    '<div class="body"><div class="line">' + line + '</div><h3>Vence a seguir</h3>' +
+    '<div class="row"><span>Aluguel</span><span>1.500,00</span></div><div class="row"><span>Internet</span><span>99,90</span></div>' +
+    '<div class="btn">Novo lançamento</div></div>' +
+    '<nav><span class="on">Resumo</span><span>Lançamentos</span><span>Contas</span><span>Orçamentos</span><span>Relatórios</span></nav></div></section>').join('');
+</script>
+</body>
+</html>

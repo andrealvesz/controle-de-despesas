@@ -1,6 +1,5 @@
 export { CategoryBars } from './components/category-bars';
 export { MonthSelector } from './components/month-selector';
-export { SummaryCard } from './components/summary-card';
 export { TransactionForm } from './components/transaction-form';
 export { TransactionItem } from './components/transaction-item';
 export { useLabels } from './hooks/use-labels';
@@ -9,6 +8,7 @@ export {
   useCategoryReport,
   useCsvBuilder,
   useCurrentInvoiceMonth,
+  useDailyBalances,
   useInvoice,
   useMonthSummary,
   useMonthlyEvolution,

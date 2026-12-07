@@ -2,8 +2,18 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BudgetItem, useBudgetProgress, useRemoveBudget, useSetBudget } from '@/features/budgets';
 import { CategoryChips, useCategories } from '@/features/categories';
+import { MoneyText, PrivacyButton } from '@/features/settings';
 import { MonthSelector, useMonthStore } from '@/features/transactions';
-import { Button, Card, EmptyState, Field } from '@/shared/components';
+import {
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  HeaderNote,
+  ScreenHeader,
+  StatusStrip,
+  headerValueStyle,
+} from '@/shared/components';
 import { colors, spacing, typography } from '@/shared/theme';
 import { parseToCents } from '@/shared/utils/money';
 
@@ -33,52 +43,94 @@ export default function BudgetsScreen() {
     return category ? `${category.icon} ${category.name}` : 'Categoria removida';
   };
 
-  return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <MonthSelector />
-      {progress.length === 0 ? (
-        <EmptyState title="Nenhum orçamento" hint="Defina um limite mensal por categoria abaixo." />
-      ) : (
-        progress.map((item) => (
-          <BudgetItem
-            key={item.budget.id}
-            progress={item}
-            label={labelOf(item.budget.categoryId)}
-            onRemove={() => removeBudget.mutate(item.budget.id)}
-          />
-        ))
-      )}
+  const remainingCents = progress.reduce((sum, p) => sum + p.remainingCents, 0);
+  const exceeded = progress.filter((p) => p.remainingCents < 0);
+  const exceededName = categories.find((c) => c.id === exceeded[0]?.budget.categoryId)?.name;
 
-      <Card style={styles.form}>
-        <Text style={styles.title}>Definir limite mensal</Text>
-        <View style={styles.group}>
-          <CategoryChips
-            categories={categories}
-            kind="expense"
-            value={categoryId}
-            onChange={setCategoryId}
-          />
+  return (
+    <View style={styles.screen}>
+      <StatusStrip />
+      <ScrollView bounces={false}>
+        <ScreenHeader
+          title="Orçamentos"
+          action={<PrivacyButton color={colors.onNight} />}
+          label={
+            progress.length === 0
+              ? 'Defina um orçamento'
+              : remainingCents < 0
+                ? 'Passou do orçamento em'
+                : 'Ainda pode gastar'
+          }
+          value={
+            progress.length === 0 ? null : (
+              <MoneyText
+                cents={Math.abs(remainingCents)}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={headerValueStyle}
+              />
+            )
+          }
+        >
+          {exceeded.length > 0 ? (
+            <HeaderNote alert>
+              {exceeded.length === 1
+                ? `${exceededName ?? 'Uma categoria'} estourou`
+                : `${exceeded.length} categorias estouraram`}
+            </HeaderNote>
+          ) : null}
+          <MonthSelector />
+        </ScreenHeader>
+        <View style={styles.content}>
+          {progress.length === 0 ? (
+            <EmptyState
+              title="Nenhum orçamento"
+              hint="Defina um limite mensal por categoria abaixo."
+            />
+          ) : (
+            progress.map((item) => (
+              <BudgetItem
+                key={item.budget.id}
+                progress={item}
+                label={labelOf(item.budget.categoryId)}
+                onRemove={() => removeBudget.mutate(item.budget.id)}
+              />
+            ))
+          )}
+
+          <Card style={styles.form}>
+            <Text style={styles.title}>Definir limite mensal</Text>
+            <View style={styles.group}>
+              <CategoryChips
+                categories={categories}
+                kind="expense"
+                value={categoryId}
+                onChange={setCategoryId}
+              />
+            </View>
+            <Field
+              label="Limite"
+              value={limit}
+              onChangeText={setLimit}
+              keyboardType="decimal-pad"
+              placeholder="0,00"
+            />
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+            <Button title="Salvar orçamento" onPress={save} />
+            <Text style={styles.hint}>Se a categoria já tem orçamento, o limite é atualizado.</Text>
+          </Card>
         </View>
-        <Field
-          label="Limite"
-          value={limit}
-          onChangeText={setLimit}
-          keyboardType="decimal-pad"
-          placeholder="0,00"
-        />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        <Button title="Salvar orçamento" onPress={save} />
-        <Text style={styles.hint}>Se a categoria já tem orçamento, o limite é atualizado.</Text>
-      </Card>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
   content: { padding: spacing.md, gap: spacing.md },
   form: { gap: spacing.md },
   group: { gap: spacing.sm },
   title: { color: colors.ink, ...typography.heading },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
   hint: { color: colors.inkMuted, ...typography.caption },
 });

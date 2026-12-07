@@ -20,7 +20,8 @@
         {
           "faceIDPermission": "Use o Face ID para desbloquear o Controle de Despesas."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": false

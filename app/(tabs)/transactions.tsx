@@ -6,12 +6,23 @@ import {
   TransactionItem,
   useLabels,
   useMonthStore,
+  useMonthSummary,
   useMonthTransactions,
   useTogglePaid,
 } from '@/features/transactions';
-import { Button, Chip, ChipRow, EmptyState } from '@/shared/components';
+import { MoneyText, PrivacyButton } from '@/features/settings';
+import {
+  Button,
+  Chip,
+  ChipRow,
+  EmptyState,
+  HeaderNote,
+  ScreenHeader,
+  StatusStrip,
+  headerValueStyle,
+} from '@/shared/components';
 import { colors, radius, spacing, typography } from '@/shared/theme';
-import { todayISO } from '@/shared/utils/date';
+import { monthName, todayISO } from '@/shared/utils/date';
 
 type Filter = 'all' | 'expense' | 'income' | 'pending';
 
@@ -28,6 +39,7 @@ export default function TransactionsScreen() {
   const { data: transactions } = useMonthTransactions(monthKey);
   const labels = useLabels();
   const togglePaid = useTogglePaid();
+  const summary = useMonthSummary(monthKey);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
 
@@ -50,27 +62,51 @@ export default function TransactionsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <MonthSelector />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Buscar por descrição ou tag"
-          placeholderTextColor={colors.inkMuted}
-          style={styles.search}
-        />
-        <ChipRow>
-          {FILTERS.map((f) => (
-            <Chip
-              key={f.key}
-              label={f.label}
-              selected={f.key === filter}
-              onPress={() => setFilter(f.key)}
-            />
-          ))}
-        </ChipRow>
-      </View>
+      <StatusStrip />
       <FlatList
+        bounces={false}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <ScreenHeader
+              title="Lançamentos"
+              action={<PrivacyButton color={colors.onNight} />}
+              label={`Saiu em ${monthName(monthKey)}`}
+              value={
+                <MoneyText
+                  cents={summary.expenseCents}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={headerValueStyle}
+                />
+              }
+            >
+              <HeaderNote prefix="Entrou">
+                <MoneyText cents={summary.incomeCents} />
+              </HeaderNote>
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Buscar por descrição ou tag"
+                accessibilityLabel="Buscar por descrição ou tag"
+                placeholderTextColor={colors.inkMuted}
+                style={styles.search}
+              />
+              <MonthSelector />
+            </ScreenHeader>
+            <View style={styles.filters}>
+              <ChipRow>
+                {FILTERS.map((f) => (
+                  <Chip
+                    key={f.key}
+                    label={f.label}
+                    selected={f.key === filter}
+                    onPress={() => setFilter(f.key)}
+                  />
+                ))}
+              </ChipRow>
+            </View>
+          </View>
+        }
         data={visible}
         keyExtractor={(t) => t.id}
         contentContainerStyle={styles.list}
@@ -78,14 +114,16 @@ export default function TransactionsScreen() {
           <EmptyState title="Nenhum lançamento" hint="Toque em “Novo lançamento” para começar." />
         }
         renderItem={({ item }) => (
-          <TransactionItem
-            transaction={item}
-            categoryLabel={labels.categoryLabel(item.categoryId)}
-            accountName={labels.accountName(item.accountId)}
-            isCardPurchase={labels.isCard(item.accountId)}
-            onPress={() => router.push({ pathname: '/transaction', params: { id: item.id } })}
-            onTogglePaid={() => togglePaid(item)}
-          />
+          <View style={styles.row}>
+            <TransactionItem
+              transaction={item}
+              categoryLabel={labels.categoryLabel(item.categoryId)}
+              accountName={labels.accountName(item.accountId)}
+              isCardPurchase={labels.isCard(item.accountId)}
+              onPress={() => router.push({ pathname: '/transaction', params: { id: item.id } })}
+              onTogglePaid={() => togglePaid(item)}
+            />
+          </View>
         )}
       />
       <View style={styles.footer}>
@@ -98,18 +136,19 @@ export default function TransactionsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
+  listHeader: { marginBottom: spacing.xs },
+  filters: { paddingHorizontal: spacing.md, paddingTop: spacing.compact },
+  row: { paddingHorizontal: spacing.md },
   search: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.compact,
-    paddingVertical: spacing.sm,
     ...typography.body,
+    minHeight: 44,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.compact,
+    marginTop: spacing.compact,
     color: colors.ink,
   },
-  list: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+  list: { paddingBottom: spacing.md },
   footer: {
     padding: spacing.md,
     gap: spacing.xs,

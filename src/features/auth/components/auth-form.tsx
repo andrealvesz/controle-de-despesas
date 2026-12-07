@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, Field } from '@/shared/components';
-import { colors, spacing } from '@/shared/theme';
+import { colors, spacing, typography } from '@/shared/theme';
 import { apiErrorMessage } from '@/shared/utils/api-error';
 import { useLogin, useRegister } from '../hooks/use-auth';
 
@@ -70,5 +70,5 @@ export function AuthForm({ onSuccess }: { onSuccess: () => void }) {
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
 });
