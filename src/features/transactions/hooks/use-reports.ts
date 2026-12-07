@@ -6,6 +6,7 @@ import type { TransactionType } from '../types';
 import { accountBalanceCents, availableLimitCents } from '../utils/balances';
 import { buildCsv } from '../utils/csv';
 import { dailyBalances } from '../utils/daily-balance';
+import { dueTransactions } from '../utils/due';
 import { currentInvoiceMonthKey, invoiceForMonth } from '../utils/invoice';
 import { categoryTotals, monthlyTotals, summarizeMonth } from '../utils/summary';
 import { useTransactions } from './use-transactions';
@@ -25,6 +26,16 @@ export function useDailyBalances(monthKey: string) {
   const { data: accounts = [] } = useAccounts();
   return useMemo(
     () => dailyBalances(transactions, accounts, monthKey, todayISO()),
+    [transactions, accounts, monthKey],
+  );
+}
+
+/** Atrasados e próximos vencimentos do mês escolhido. */
+export function useDueTransactions(monthKey: string) {
+  const { data: transactions = [] } = useTransactions();
+  const { data: accounts = [] } = useAccounts();
+  return useMemo(
+    () => dueTransactions(transactions, accounts, monthKey, todayISO()),
     [transactions, accounts, monthKey],
   );
 }

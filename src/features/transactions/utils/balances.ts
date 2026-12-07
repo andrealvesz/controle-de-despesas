@@ -24,3 +24,15 @@ export function accountBalanceCents(account: Account, transactions: Transaction[
 export function availableLimitCents(card: Account, transactions: Transaction[]): number {
   return (card.limitCents ?? 0) + accountBalanceCents(card, transactions);
 }
+
+/**
+ * Pendências que ainda vão mexer no saldo. Compras no cartão só o afetam quando a fatura
+ * é paga, e transferências não mudam o total.
+ */
+export function pendingCashTransactions(
+  transactions: Transaction[],
+  accounts: Account[],
+): Transaction[] {
+  const cardIds = new Set(accounts.filter((a) => a.type === 'credit_card').map((a) => a.id));
+  return transactions.filter((t) => !t.paid && !cardIds.has(t.accountId) && t.type !== 'transfer');
+}

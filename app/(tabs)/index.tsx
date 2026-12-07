@@ -1,12 +1,15 @@
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAccounts } from '@/features/accounts';
-import { MoneyText, PrivacyButton } from '@/features/settings';
+import { MoneyText, PrivacyButton, useSettingsStore } from '@/features/settings';
 import {
+  DueList,
+  MonthLine,
   MonthSelector,
   TransactionItem,
   useLabels,
   useDailyBalances,
+  useDueTransactions,
   useMonthStore,
   useMonthSummary,
   useMonthTransactions,
@@ -14,7 +17,6 @@ import {
 } from '@/features/transactions';
 import {
   Button,
-  Card,
   EmptyState,
   HeaderNote,
   ScreenHeader,
@@ -40,6 +42,13 @@ export default function SummaryScreen() {
   const togglePaid = useTogglePaid();
   const accounts = useAccounts();
   const days = useDailyBalances(monthKey);
+  const due = useDueTransactions(monthKey);
+  const privacyMode = useSettingsStore((s) => s.privacyMode);
+
+  // O que está em "Vence a seguir" não se repete em "Últimos lançamentos".
+  const dueIds = new Set([...due.overdue, ...due.upcoming].map((t) => t.id));
+  const recent = transactions.filter((t) => !dueIds.has(t.id)).slice(0, 5);
+  const openTransaction = (id: string) => router.push({ pathname: '/transaction', params: { id } });
 
   const current = currentMonthKey();
   const firstUse = accounts.isSuccess && accounts.data.length === 0;
@@ -86,27 +95,20 @@ export default function SummaryScreen() {
           <MonthSelector />
         </ScreenHeader>
         <View style={styles.content}>
-          {summary.overdueCount > 0 ? (
-            <Card style={styles.alert}>
-              <Text style={styles.alertTitle}>
-                {summary.overdueCount}{' '}
-                {summary.overdueCount === 1 ? 'conta atrasada' : 'contas atrasadas'}
-              </Text>
-              <Text style={styles.alertText}>
-                A pagar:{' '}
-                <MoneyText cents={summary.overdueExpenseCents} style={styles.alertStrong} />
-                {summary.overdueIncomeCents > 0 ? (
-                  <>
-                    {' '}
-                    · A receber:{' '}
-                    <MoneyText cents={summary.overdueIncomeCents} style={styles.alertStrong} />
-                  </>
-                ) : null}
-              </Text>
-            </Card>
+          {accounts.isSuccess && !firstUse ? (
+            <>
+              <MonthLine days={days} hidden={privacyMode} />
+              <DueList
+                overdue={due.overdue}
+                upcoming={due.upcoming}
+                emptyText={
+                  monthKey < current ? 'Nada pendente neste mês' : 'Nada vence até o fim do mês'
+                }
+                onPress={openTransaction}
+                onTogglePaid={togglePaid}
+              />
+            </>
           ) : null}
-
-          <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
 
           <View style={styles.totals}>
             <Text style={styles.total}>
@@ -122,29 +124,29 @@ export default function SummaryScreen() {
             </Text>
           ) : null}
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Últimos lançamentos</Text>
-            {transactions.length === 0 ? (
-              <EmptyState
-                title="Nada por aqui ainda"
-                hint="Crie uma conta na aba Contas e faça seu primeiro lançamento."
-              />
-            ) : (
-              transactions
-                .slice(0, 5)
-                .map((t) => (
-                  <TransactionItem
-                    key={t.id}
-                    transaction={t}
-                    categoryLabel={labels.categoryLabel(t.categoryId)}
-                    accountName={labels.accountName(t.accountId)}
-                    isCardPurchase={labels.isCard(t.accountId)}
-                    onPress={() => router.push({ pathname: '/transaction', params: { id: t.id } })}
-                    onTogglePaid={() => togglePaid(t)}
-                  />
-                ))
-            )}
-          </View>
+          <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
+
+          {transactions.length === 0 ? (
+            <EmptyState
+              title="Nada por aqui ainda"
+              hint="Crie uma conta na aba Contas e faça seu primeiro lançamento."
+            />
+          ) : recent.length > 0 ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Últimos lançamentos</Text>
+              {recent.map((t) => (
+                <TransactionItem
+                  key={t.id}
+                  transaction={t}
+                  categoryLabel={labels.categoryLabel(t.categoryId)}
+                  accountName={labels.accountName(t.accountId)}
+                  isCardPurchase={labels.isCard(t.accountId)}
+                  onPress={() => openTransaction(t.id)}
+                  onTogglePaid={() => togglePaid(t)}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </View>
@@ -167,8 +169,4 @@ const styles = StyleSheet.create({
   health: { ...typography.caption, color: colors.inkMuted },
   section: { gap: spacing.xs },
   sectionTitle: { ...typography.heading, color: colors.ink },
-  alert: { backgroundColor: colors.warningSoft, borderColor: colors.warning, gap: spacing.xs },
-  alertTitle: { ...typography.bodyStrong, color: colors.warning },
-  alertText: { ...typography.body, color: colors.ink },
-  alertStrong: { fontFamily: fonts.extrabold, color: colors.ink },
 });

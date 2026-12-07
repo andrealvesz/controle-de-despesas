@@ -1,4 +1,6 @@
 export { CategoryBars } from './components/category-bars';
+export { DueList } from './components/due-list';
+export { MonthLine } from './components/month-line';
 export { MonthSelector } from './components/month-selector';
 export { TransactionForm } from './components/transaction-form';
 export { TransactionItem } from './components/transaction-item';
@@ -9,6 +11,7 @@ export {
   useCsvBuilder,
   useCurrentInvoiceMonth,
   useDailyBalances,
+  useDueTransactions,
   useInvoice,
   useMonthSummary,
   useMonthlyEvolution,

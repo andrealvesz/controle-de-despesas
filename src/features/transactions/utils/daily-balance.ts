@@ -1,7 +1,7 @@
 import type { Account } from '@/features/accounts';
 import { lastDayOfMonth, type ISODate } from '@/shared/utils/date';
 import type { Transaction } from '../types';
-import { accountBalanceCents } from './balances';
+import { accountBalanceCents, pendingCashTransactions } from './balances';
 
 export type DailyBalance = {
   date: ISODate;
@@ -24,7 +24,6 @@ export function dailyBalances(
 ): DailyBalance[] {
   const cash = accounts.filter((a) => a.type !== 'credit_card');
   const cashIds = new Set(cash.map((a) => a.id));
-  const cardIds = new Set(accounts.filter((a) => a.type === 'credit_card').map((a) => a.id));
   const current = cash.reduce((total, a) => total + accountBalanceCents(a, transactions), 0);
 
   const paidEffect = (t: Transaction) => {
@@ -34,9 +33,7 @@ export function dailyBalances(
     return (t.toAccountId && cashIds.has(t.toAccountId) ? t.amountCents : 0) - from;
   };
   const paid = transactions.filter((t) => t.paid);
-  const pending = transactions.filter(
-    (t) => !t.paid && !cardIds.has(t.accountId) && t.type !== 'transfer',
-  );
+  const pending = pendingCashTransactions(transactions, accounts);
 
   const days = Number(lastDayOfMonth(monthKey).slice(8, 10));
   return Array.from({ length: days }, (_, index) => {
