@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Alert, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import { ACCOUNT_TYPE_LABELS, BalanceSplit, useAccounts } from '@/features/accounts';
+import { useImport } from '@/features/backup';
 import { MoneyText, PrivacyButton, useSettingsStore } from '@/features/settings';
 import { SyncCard } from '@/features/sync';
 import { useAccountBalances, useCsvBuilder, useTransactions } from '@/features/transactions';
@@ -22,6 +23,7 @@ export default function AccountsScreen() {
   const router = useRouter();
   const balances = useAccountBalances();
   const buildCsv = useCsvBuilder();
+  const importData = useImport();
   const settings = useSettingsStore();
   const read = readState(useAccounts(), useTransactions());
 
@@ -159,6 +161,13 @@ export default function AccountsScreen() {
               title="Exportar lançamentos (CSV)"
               variant="secondary"
               onPress={() => void exportCsv()}
+            />
+          ) : null}
+          {read.ready ? (
+            <Button
+              title="Importar dados de um arquivo"
+              variant="secondary"
+              onPress={() => void importData()}
             />
           ) : null}
         </View>
