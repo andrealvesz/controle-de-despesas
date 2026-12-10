@@ -3,8 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, spacing } from '@/shared/theme';
 
-const INACTIVE = '#C3C5D0';
-
 /** Barra de abas flutuante e escura; a aba ativa vira um bloco "Ação". */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const { bottom } = useSafeAreaInsets();
@@ -14,7 +12,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const focused = state.index === index;
-          const color = focused ? colors.onPrimary : INACTIVE;
+          const color = focused ? colors.onPrimary : colors.tabInactive;
           const label = options.title ?? route.name;
 
           const onPress = () => {

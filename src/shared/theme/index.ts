@@ -1,4 +1,4 @@
-import type { TextStyle, ViewStyle } from 'react-native';
+import type { TextStyle } from 'react-native';
 
 // Tokens "Azul-noite" (ver docs/plans/redesign-visual.md).
 // Mude os valores no design system e aqui juntos.
@@ -26,6 +26,7 @@ export const colors = {
   forecast: '#8393BD',
   /** Fundo da barra de abas. */
   tabBar: '#1A2238',
+  tabInactive: '#C3C5D0',
   income: '#0A7A50',
   incomeSoft: '#E4F3ED',
   /** "Atraso": atraso, estouro e erro. Despesa comum usa `ink`. */
@@ -71,14 +72,5 @@ export const touchTarget = 44;
 
 /** Algarismos tabulares: use em todo valor monetário para alinhar colunas. */
 export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
-
-/** shadow-card do design system. */
-export const shadowCard: ViewStyle = {
-  shadowColor: colors.ink,
-  shadowOpacity: 0.06,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 2 },
-  elevation: 1,
-};
 
 export const ACCOUNT_COLORS = ['#0F766E', '#1D4ED8', '#7C3AED', '#B45309', '#BE123C', '#374151'];
