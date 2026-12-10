@@ -3,7 +3,7 @@ import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
 import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo/800ExtraBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, useSegments } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BiometricGate } from '@/features/settings';
@@ -17,8 +17,6 @@ export default function RootLayout() {
     Archivo_600SemiBold,
     Archivo_800ExtraBold,
   });
-  // As abas têm cabeçalho escuro; as demais telas, claro.
-  const onTabs = useSegments()[0] === '(tabs)';
   // Se a fonte falhar, o app abre com a do sistema em vez de ficar travado.
   if (!fontsLoaded && !fontError) return null;
 
@@ -26,12 +24,16 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <BiometricGate>
-          <StatusBar style={onTabs ? 'light' : 'dark'} />
+          {/* Todo topo do app é "Noite". */}
+          <StatusBar style="light" />
           <AutoSync />
           <Stack
             screenOptions={{
               contentStyle: { backgroundColor: colors.background },
+              headerStyle: { backgroundColor: colors.night },
+              headerTintColor: colors.onNight,
               headerTitleStyle: { fontFamily: fonts.extrabold },
+              headerShadowVisible: false,
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

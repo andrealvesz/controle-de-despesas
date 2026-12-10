@@ -24,7 +24,7 @@ import {
   headerValueStyle,
 } from '@/shared/components';
 import { colors, spacing, typography } from '@/shared/theme';
-import { parseToCents } from '@/shared/utils/money';
+import { parseToCents, sanitizeMoney } from '@/shared/utils/money';
 import { readState } from '@/shared/utils/read-state';
 
 export default function BudgetsScreen() {
@@ -132,7 +132,7 @@ export default function BudgetsScreen() {
               <Field
                 label="Limite"
                 value={limit}
-                onChangeText={setLimit}
+                onChangeText={(text) => setLimit(sanitizeMoney(text))}
                 keyboardType="decimal-pad"
                 placeholder="0,00"
               />

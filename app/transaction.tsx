@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import {
   TransactionForm,
   useCreateTransaction,
@@ -67,7 +67,7 @@ export default function TransactionScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: existing ? 'Editar lançamento' : 'Novo lançamento' }} />
       <TransactionForm
         // Remonta o formulário quando o lançamento carrega, para preencher os campos.
@@ -76,11 +76,15 @@ export default function TransactionScreen() {
         submitting={create.isPending || update.isPending}
         onSubmit={submit}
       />
-      {existing ? <Button title="Excluir" variant="danger" onPress={confirmDelete} /> : null}
+      {existing ? (
+        <View style={styles.footer}>
+          <Button title="Excluir" variant="danger" onPress={confirmDelete} />
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.md },
+  footer: { paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
 });

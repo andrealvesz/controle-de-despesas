@@ -21,6 +21,7 @@ export const colors = {
   onNight: '#FFFFFF',
   onNightMuted: 'rgba(255,255,255,0.82)',
   onNightSoft: 'rgba(255,255,255,0.13)',
+  onNightPlaceholder: 'rgba(255,255,255,0.45)',
   /** Barras de dias futuros. */
   forecast: '#8393BD',
   /** Fundo da barra de abas. */
