@@ -6,13 +6,15 @@ import { useAccounts } from '@/features/accounts';
 import { MoneyText } from '@/features/settings';
 import {
   TransactionItem,
-  useCurrentInvoiceMonth,
+  currentInvoiceMonthKey,
+  useDefaultInvoiceMonth,
   useInvoice,
   useLabels,
   useTogglePaid,
   useTransactions,
 } from '@/features/transactions';
 import {
+  Button,
   EmptyState,
   HeaderNote,
   headerValueStyle,
@@ -21,7 +23,7 @@ import {
   SkeletonRows,
 } from '@/shared/components';
 import { colors, spacing, touchTarget, typography } from '@/shared/theme';
-import { addMonthsToKey, formatDateBR, monthLabel } from '@/shared/utils/date';
+import { addMonthsToKey, formatDateBR, monthLabel, todayISO } from '@/shared/utils/date';
 import { readState } from '@/shared/utils/read-state';
 
 export default function InvoiceScreen() {
@@ -30,9 +32,9 @@ export default function InvoiceScreen() {
   const accounts = useAccounts();
   const read = readState(accounts, useTransactions());
   const card = accounts.data?.find((a) => a.id === cardId);
-  const currentKey = useCurrentInvoiceMonth(cardId);
+  const defaultKey = useDefaultInvoiceMonth(cardId);
   const [selectedKey, setSelectedKey] = useState<string | undefined>();
-  const monthKey = selectedKey ?? currentKey ?? '';
+  const monthKey = selectedKey ?? defaultKey ?? '';
   const invoice = useInvoice(cardId, monthKey);
   const labels = useLabels();
   const togglePaid = useTogglePaid();
@@ -46,6 +48,10 @@ export default function InvoiceScreen() {
     );
   }
   if (!card || !invoice) return <EmptyState title="Cartão não encontrado" />;
+
+  // Faturas que ainda nem começaram a receber compras não são pagas por aqui.
+  const canPay =
+    invoice.outstandingCents > 0 && monthKey <= currentInvoiceMonthKey(card, todayISO());
 
   const arrow = (label: string, icon: 'chevron-back' | 'chevron-forward', offset: number) => (
     <Pressable
@@ -82,9 +88,27 @@ export default function InvoiceScreen() {
 
       <View style={styles.body}>
         <Text style={styles.muted}>
-          Compras de {formatDateBR(invoice.start)} a {formatDateBR(invoice.end)}. Para pagar, crie
-          uma transferência da sua conta para este cartão.
+          Compras de {formatDateBR(invoice.start)} a {formatDateBR(invoice.end)}.
         </Text>
+
+        {canPay ? (
+          <View style={styles.pay}>
+            {invoice.outstandingCents !== invoice.totalCents ? (
+              <Text style={styles.owed}>
+                Falta pagar <MoneyText cents={invoice.outstandingCents} style={styles.owed} />
+              </Text>
+            ) : null}
+            <Button
+              title="Pagar fatura"
+              onPress={() =>
+                router.push({
+                  pathname: '/transaction',
+                  params: { payCard: card.id, amount: String(invoice.outstandingCents) },
+                })
+              }
+            />
+          </View>
+        ) : null}
 
         {invoice.transactions.length === 0 ? (
           <EmptyState title="Sem compras nesta fatura" />
@@ -125,4 +149,6 @@ const styles = StyleSheet.create({
   month: { ...typography.heading, color: colors.onNight, flexShrink: 1, textAlign: 'center' },
   body: { padding: spacing.md, gap: spacing.md },
   muted: { ...typography.caption, color: colors.inkMuted },
+  pay: { gap: spacing.sm },
+  owed: { ...typography.bodyStrong, color: colors.ink },
 });

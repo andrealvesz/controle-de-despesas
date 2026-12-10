@@ -12,6 +12,10 @@ import { parseQuickEntry } from '../utils/parse-quick-entry';
 type Props = {
   /** Quando presente, o formulário edita este lançamento (sem opções de repetição). */
   initial?: Transaction;
+  /** Campos já preenchidos num lançamento novo, ex.: o pagamento de uma fatura. */
+  defaults?: Partial<
+    Pick<Transaction, 'type' | 'amountCents' | 'description' | 'accountId' | 'toAccountId'>
+  >;
   submitting?: boolean;
   onSubmit: (input: NewTransactionInput) => void;
 };
@@ -30,17 +34,18 @@ const RECURRENCE_LABELS: Record<Recurrence, string> = {
 
 const centsToText = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
 
-export function TransactionForm({ initial, submitting, onSubmit }: Props) {
+export function TransactionForm({ initial, defaults, submitting, onSubmit }: Props) {
   const { data: accounts = [] } = useAccounts();
   const { data: categories = [] } = useCategories();
+  const start = initial ?? defaults;
 
   const [quickText, setQuickText] = useState('');
-  const [type, setType] = useState<TransactionType>(initial?.type ?? 'expense');
-  const [amount, setAmount] = useState(initial ? centsToText(initial.amountCents) : '');
-  const [description, setDescription] = useState(initial?.description ?? '');
+  const [type, setType] = useState<TransactionType>(start?.type ?? 'expense');
+  const [amount, setAmount] = useState(start?.amountCents ? centsToText(start.amountCents) : '');
+  const [description, setDescription] = useState(start?.description ?? '');
   const [date, setDate] = useState(initial?.date ?? todayISO());
-  const [accountId, setAccountId] = useState<string | undefined>(initial?.accountId);
-  const [toAccountId, setToAccountId] = useState<string | undefined>(initial?.toAccountId);
+  const [accountId, setAccountId] = useState<string | undefined>(start?.accountId);
+  const [toAccountId, setToAccountId] = useState<string | undefined>(start?.toAccountId);
   const [categoryId, setCategoryId] = useState<string | undefined>(initial?.categoryId);
   const [tags, setTags] = useState(initial?.tags.join(', ') ?? '');
   const [paid, setPaid] = useState(initial?.paid ?? true);
@@ -121,7 +126,7 @@ export function TransactionForm({ initial, submitting, onSubmit }: Props) {
       </FormTop>
 
       <View style={styles.form}>
-        {!initial ? (
+        {!start ? (
           <View style={styles.group}>
             <Field
               label="Lançamento rápido"
