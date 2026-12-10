@@ -2,6 +2,25 @@
 
 App Expo (React Native + TypeScript) para controle de despesas pessoais, com dados locais no aparelho.
 
+## Telas
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/resumo.png" alt="Tela Resumo" width="200"><br>Resumo</td>
+    <td align="center"><img src="docs/screenshots/lancamentos.png" alt="Tela Lançamentos" width="200"><br>Lançamentos</td>
+    <td align="center"><img src="docs/screenshots/contas.png" alt="Tela Contas" width="200"><br>Contas</td>
+    <td align="center"><img src="docs/screenshots/fatura.png" alt="Tela Fatura do cartão" width="200"><br>Fatura do cartão</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/orcamentos.png" alt="Tela Orçamentos" width="200"><br>Orçamentos</td>
+    <td align="center"><img src="docs/screenshots/relatorios.png" alt="Tela Relatórios" width="200"><br>Relatórios</td>
+    <td align="center"><img src="docs/screenshots/novo.png" alt="Tela Novo lançamento" width="200"><br>Novo lançamento</td>
+    <td align="center"><img src="docs/screenshots/entrada.png" alt="Tela Entrada" width="200"><br>Entrada</td>
+  </tr>
+</table>
+
+Os valores e nomes são fictícios.
+
 ## Funcionalidades
 
 - Lançamentos de despesa, receita e transferência, com categorias, tags e busca
@@ -9,6 +28,7 @@ App Expo (React Native + TypeScript) para controle de despesas pessoais, com dad
 - Parcelamento e contas fixas mensais; marcar como pago/recebido; aviso de atrasos
 - Contas, carteira, vale-refeição e cartões de crédito (fatura, vencimento, limite disponível)
 - Resumo do mês: saldo atual, previsão para o fim do mês, saldo dia a dia, o que vence e saúde financeira
+- A previsão desconta, no vencimento, o que ainda falta pagar das faturas de cartão
 - Orçamentos por categoria ("quanto ainda posso gastar")
 - Relatórios por categoria e evolução dos últimos 6 meses
 - Modo privado (ocultar valores), bloqueio por biometria, exportação CSV
@@ -69,7 +89,7 @@ Veja `docs/adr/` (decisões) e `src/features/*` (uma pasta por funcionalidade: `
 
 Tema "Azul-noite". Os tokens vivem em `src/shared/theme/index.ts` e espelham o design system "Controle de Despesas": altere os dois juntos.
 
-- **Cor:** o vermelho é só para atraso, estouro, erro e exclusão; despesa comum é neutra.
+- **Cor:** o vermelho é para atraso, estouro, erro e exclusão. Nas listas, despesa comum é neutra; nos gráficos dos Relatórios, despesa é vermelha e receita é verde.
 - **Fonte:** Archivo. Use os tokens de `typography` ou `fonts`, nunca `fontWeight`.
 - **Telas:** cada uma abre com `ScreenHeader` (abas e fatura) ou `FormTop` (formulários e login).
 - **Componentes base:** `Button`, `Chip`, `Field`, `Card`, `ProgressBar`, `TabBar`, `Skeleton`, `ReadError`, `EmptyState`.
