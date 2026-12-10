@@ -10,6 +10,7 @@ import {
   TransactionItem,
   useLabels,
   useDailyBalances,
+  useDueInvoices,
   useDueTransactions,
   useMonthStore,
   useMonthSummary,
@@ -50,6 +51,7 @@ export default function SummaryScreen() {
   const read = readState(accounts, useTransactions(), useCategories());
   const days = useDailyBalances(monthKey);
   const due = useDueTransactions(monthKey);
+  const invoices = useDueInvoices(monthKey);
   const privacyMode = useSettingsStore((s) => s.privacyMode);
 
   // O que está em "Vence a seguir" não se repete em "Últimos lançamentos".
@@ -119,11 +121,21 @@ export default function SummaryScreen() {
                   <DueList
                     overdue={due.overdue}
                     upcoming={due.upcoming}
+                    invoices={invoices}
                     emptyText={
                       monthKey < current ? 'Nada pendente neste mês' : 'Nada vence até o fim do mês'
                     }
                     onPress={openTransaction}
                     onTogglePaid={togglePaid}
+                    onOpenInvoice={({ cardId }) =>
+                      router.push({ pathname: '/invoice', params: { cardId } })
+                    }
+                    onPayInvoice={({ cardId, amountCents }) =>
+                      router.push({
+                        pathname: '/transaction',
+                        params: { payCard: cardId, amount: String(amountCents) },
+                      })
+                    }
                   />
                 </>
               ) : null}

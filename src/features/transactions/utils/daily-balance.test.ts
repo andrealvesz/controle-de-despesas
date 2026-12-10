@@ -64,6 +64,11 @@ test('o fim de cada mês futuro é igual à previsão, com atrasados a partir de
   expect(on('2027-01', 31)).toBe(summary('2027-01').forecastCents);
 });
 
+test('a fatura em aberto sai no dia do vencimento', () => {
+  // Cartão sem dias definidos: fecha e vence dia 28; faltam 99.000 - 3.000 já pagos.
+  expect(on('2027-01', 28)).toBe(on('2027-01', 27) - 96_000);
+});
+
 test('mês passado é todo realizado', () => {
   const november = month('2026-11');
   expect(november.every((d) => d.kind === 'past')).toBe(true);

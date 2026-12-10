@@ -2,6 +2,7 @@ import type { Account } from '@/features/accounts';
 import { lastDayOfMonth, type ISODate } from '@/shared/utils/date';
 import type { Transaction } from '../types';
 import { accountBalanceCents, pendingCashTransactions } from './balances';
+import { openInvoices } from './invoice';
 
 export type DailyBalance = {
   date: ISODate;
@@ -14,7 +15,8 @@ export type DailyBalance = {
  * - hoje é o saldo atual (que já inclui lançamentos pagos com data futura);
  * - o passado é reconstruído para trás pela data dos lançamentos (não há data de pagamento),
  *   então um pago com data futura só aparece a partir de hoje;
- * - o futuro soma as pendências até o dia, inclusive as atrasadas, como `forecastCents`.
+ * - o futuro soma as pendências até o dia, inclusive as atrasadas, e desconta as faturas de
+ *   cartão em aberto no vencimento, como `forecastCents`.
  */
 export function dailyBalances(
   transactions: Transaction[],
@@ -34,6 +36,7 @@ export function dailyBalances(
   };
   const paid = transactions.filter((t) => t.paid);
   const pending = pendingCashTransactions(transactions, accounts);
+  const invoices = openInvoices(accounts, transactions);
 
   const days = Number(lastDayOfMonth(monthKey).slice(8, 10));
   return Array.from({ length: days }, (_, index) => {
@@ -48,6 +51,10 @@ export function dailyBalances(
         t.date <= date ? total + (t.type === 'income' ? t.amountCents : -t.amountCents) : total,
       0,
     );
-    return { date, balanceCents: current + upcoming, kind: 'future' };
+    const invoicesDue = invoices.reduce(
+      (total, invoice) => (invoice.dueDate <= date ? total + invoice.amountCents : total),
+      0,
+    );
+    return { date, balanceCents: current + upcoming - invoicesDue, kind: 'future' };
   });
 }
