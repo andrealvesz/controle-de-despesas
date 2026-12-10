@@ -5,6 +5,14 @@ import { Alert } from 'react-native';
 import { applyImport, prepareImport } from '../services/import-service';
 import type { ImportData } from '../utils/parse-import';
 
+// Planilhas e outros arquivos binários fazem a leitura falhar com um erro técnico do sistema.
+const readText = (uri: string) =>
+  new File(uri).text().catch(() => {
+    throw new Error(
+      'Escolha o arquivo de importação, que termina em .json. Planilhas não são lidas.',
+    );
+  });
+
 const fail = (error: unknown) =>
   Alert.alert('Não foi possível importar', error instanceof Error ? error.message : undefined);
 
@@ -27,7 +35,7 @@ export function useImport() {
       // Sem filtro de tipo: o iOS nem sempre reconhece o .json recebido por AirDrop.
       const picked = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
       if (picked.canceled) return;
-      const data = await prepareImport(await new File(picked.assets[0].uri).text());
+      const data = await prepareImport(await readText(picked.assets[0].uri));
       const { accounts, transactions } = data;
       if (accounts.length + transactions.length === 0) {
         Alert.alert('Nada novo', 'Tudo o que está no arquivo já foi importado.');
