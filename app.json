@@ -22,7 +22,11 @@
           "faceIDPermission": "Use o Face ID para desbloquear o Controle de Despesas."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash.png", "backgroundColor": "#25335C", "imageWidth": 180 }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

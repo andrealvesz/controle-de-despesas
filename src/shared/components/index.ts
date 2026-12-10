@@ -11,3 +11,4 @@ export { ReadError } from './read-error';
 export { Skeleton, SkeletonRows } from './skeleton';
 export { HeaderNote, ScreenHeader, StatusStrip, headerValueStyle } from './screen-header';
 export { TabBar } from './tab-bar';
+export { PasswordField } from './password-field';
