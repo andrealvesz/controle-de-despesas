@@ -68,3 +68,16 @@ describe('local-db: aplicar alterações remotas', () => {
     expect((await readCollection<Item>('items')).some((i) => i.id === 'c')).toBe(false);
   });
 });
+
+describe('local-db: dados ilegíveis', () => {
+  it.each(['{quebrado', '{"id":"a"}'])(
+    'não trata %s como vazio nem grava por cima',
+    async (raw) => {
+      await AsyncStorage.setItem('cd:v1:items', raw);
+
+      await expect(readCollection<Item>('items')).rejects.toThrow();
+      await expect(writeCollection<Item>('items', [{ id: 'b', name: 'B' }])).rejects.toThrow();
+      expect(await AsyncStorage.getItem('cd:v1:items')).toBe(raw);
+    },
+  );
+});

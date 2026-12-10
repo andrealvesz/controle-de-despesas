@@ -20,5 +20,5 @@ export function Banner({ tone = 'info', message }: { tone?: Tone; message: strin
 
 const styles = StyleSheet.create({
   box: { borderRadius: radius.md, padding: spacing.compact },
-  text: { ...typography.body, fontWeight: '600' },
+  text: { ...typography.bodyStrong },
 });

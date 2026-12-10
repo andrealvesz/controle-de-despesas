@@ -6,87 +6,149 @@ import { useAccounts } from '@/features/accounts';
 import { MoneyText } from '@/features/settings';
 import {
   TransactionItem,
-  useCurrentInvoiceMonth,
+  currentInvoiceMonthKey,
+  useDefaultInvoiceMonth,
   useInvoice,
   useLabels,
   useTogglePaid,
+  useTransactions,
 } from '@/features/transactions';
-import { Card, EmptyState } from '@/shared/components';
-import { colors, spacing, typography } from '@/shared/theme';
-import { addMonthsToKey, formatDateBR, monthLabel } from '@/shared/utils/date';
+import {
+  Button,
+  EmptyState,
+  HeaderNote,
+  headerValueStyle,
+  ReadError,
+  ScreenHeader,
+  SkeletonRows,
+} from '@/shared/components';
+import { colors, spacing, touchTarget, typography } from '@/shared/theme';
+import { addMonthsToKey, formatDateBR, monthLabel, todayISO } from '@/shared/utils/date';
+import { readState } from '@/shared/utils/read-state';
 
 export default function InvoiceScreen() {
   const router = useRouter();
   const { cardId } = useLocalSearchParams<{ cardId?: string }>();
-  const { data: accounts = [] } = useAccounts();
-  const card = accounts.find((a) => a.id === cardId);
-  const currentKey = useCurrentInvoiceMonth(cardId);
+  const accounts = useAccounts();
+  const read = readState(accounts, useTransactions());
+  const card = accounts.data?.find((a) => a.id === cardId);
+  const defaultKey = useDefaultInvoiceMonth(cardId);
   const [selectedKey, setSelectedKey] = useState<string | undefined>();
-  const monthKey = selectedKey ?? currentKey ?? '';
+  const monthKey = selectedKey ?? defaultKey ?? '';
   const invoice = useInvoice(cardId, monthKey);
   const labels = useLabels();
   const togglePaid = useTogglePaid();
 
+  if (read.failed) return <ReadError onRetry={read.retry} />;
+  if (read.loading) {
+    return (
+      <View style={styles.body}>
+        <SkeletonRows count={4} />
+      </View>
+    );
+  }
   if (!card || !invoice) return <EmptyState title="Cartão não encontrado" />;
 
+  // Faturas que ainda nem começaram a receber compras não são pagas por aqui.
+  const canPay =
+    invoice.outstandingCents > 0 && monthKey <= currentInvoiceMonthKey(card, todayISO());
+
+  const arrow = (label: string, icon: 'chevron-back' | 'chevron-forward', offset: number) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => setSelectedKey(addMonthsToKey(monthKey, offset))}
+      style={styles.arrow}
+    >
+      <Ionicons name={icon} size={24} color={colors.onNight} />
+    </Pressable>
+  );
+
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Text style={styles.cardName}>{card.name}</Text>
-      <View style={styles.selector}>
-        <Pressable
-          accessibilityLabel="Fatura anterior"
-          onPress={() => setSelectedKey(addMonthsToKey(monthKey, -1))}
-          hitSlop={12}
-        >
-          <Ionicons name="chevron-back" size={24} color={colors.ink} />
-        </Pressable>
-        <Text style={styles.month}>Fatura de {monthLabel(monthKey)}</Text>
-        <Pressable
-          accessibilityLabel="Próxima fatura"
-          onPress={() => setSelectedKey(addMonthsToKey(monthKey, 1))}
-          hitSlop={12}
-        >
-          <Ionicons name="chevron-forward" size={24} color={colors.ink} />
-        </Pressable>
-      </View>
-
-      <Card style={styles.summary}>
-        <Text style={styles.muted}>Total da fatura</Text>
-        <MoneyText cents={invoice.totalCents} style={styles.total} />
-        <Text style={styles.muted}>
-          Compras de {formatDateBR(invoice.start)} a {formatDateBR(invoice.end)}
-        </Text>
-        <Text style={styles.muted}>Vencimento: {formatDateBR(invoice.dueDate)}</Text>
-        <Text style={styles.hint}>
-          Para pagar, crie uma Transferência da sua conta para este cartão.
-        </Text>
-      </Card>
-
-      {invoice.transactions.length === 0 ? (
-        <EmptyState title="Sem compras nesta fatura" />
-      ) : (
-        invoice.transactions.map((t) => (
-          <TransactionItem
-            key={t.id}
-            transaction={t}
-            categoryLabel={labels.categoryLabel(t.categoryId)}
-            isCardPurchase
-            onPress={() => router.push({ pathname: '/transaction', params: { id: t.id } })}
-            onTogglePaid={() => togglePaid(t)}
+    <ScrollView>
+      <ScreenHeader
+        title={card.name}
+        label="Total da fatura"
+        value={
+          <MoneyText
+            cents={invoice.totalCents}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={headerValueStyle}
           />
-        ))
-      )}
+        }
+      >
+        <HeaderNote prefix="Vence em">{formatDateBR(invoice.dueDate)}</HeaderNote>
+        <View style={styles.selector}>
+          {arrow('Fatura anterior', 'chevron-back', -1)}
+          <Text style={styles.month}>Fatura de {monthLabel(monthKey)}</Text>
+          {arrow('Próxima fatura', 'chevron-forward', 1)}
+        </View>
+      </ScreenHeader>
+
+      <View style={styles.body}>
+        <Text style={styles.muted}>
+          Compras de {formatDateBR(invoice.start)} a {formatDateBR(invoice.end)}.
+        </Text>
+
+        {canPay ? (
+          <View style={styles.pay}>
+            {invoice.outstandingCents !== invoice.totalCents ? (
+              <Text style={styles.owed}>
+                Falta pagar <MoneyText cents={invoice.outstandingCents} style={styles.owed} />
+              </Text>
+            ) : null}
+            <Button
+              title="Pagar fatura"
+              onPress={() =>
+                router.push({
+                  pathname: '/transaction',
+                  params: { payCard: card.id, amount: String(invoice.outstandingCents) },
+                })
+              }
+            />
+          </View>
+        ) : null}
+
+        {invoice.transactions.length === 0 ? (
+          <EmptyState title="Sem compras nesta fatura" />
+        ) : (
+          <View>
+            {invoice.transactions.map((t) => (
+              <TransactionItem
+                key={t.id}
+                transaction={t}
+                categoryLabel={labels.categoryLabel(t.categoryId)}
+                isCardPurchase
+                onPress={() => router.push({ pathname: '/transaction', params: { id: t.id } })}
+                onTogglePaid={() => togglePaid(t)}
+              />
+            ))}
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.md },
-  cardName: { ...typography.title, color: colors.ink },
-  selector: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  month: { ...typography.heading, color: colors.ink },
-  summary: { gap: spacing.xs },
-  total: { ...typography.display, color: colors.expense },
-  muted: { color: colors.inkMuted, ...typography.caption },
-  hint: { color: colors.inkMuted, ...typography.caption, marginTop: spacing.xs },
+  selector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginTop: spacing.compact,
+    paddingBottom: spacing.sm,
+  },
+  arrow: {
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  month: { ...typography.heading, color: colors.onNight, flexShrink: 1, textAlign: 'center' },
+  body: { padding: spacing.md, gap: spacing.md },
+  muted: { ...typography.caption, color: colors.inkMuted },
+  pay: { gap: spacing.sm },
+  owed: { ...typography.bodyStrong, color: colors.ink },
 });

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { MoneyText } from '@/features/settings';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, fonts, radius, spacing, touchTarget, typography } from '@/shared/theme';
 import { formatDayMonth, todayISO } from '@/shared/utils/date';
 import type { Transaction } from '../types';
 
@@ -15,10 +15,11 @@ type Props = {
   onTogglePaid: () => void;
 };
 
-const AMOUNT_COLOR = { income: colors.income, expense: colors.expense, transfer: colors.transfer };
+// Despesa comum é neutra: o vermelho fica reservado para atraso.
+const AMOUNT_COLOR = { income: colors.income, expense: colors.ink, transfer: colors.transfer };
 const BUBBLE = {
   income: { bg: colors.incomeSoft, icon: 'arrow-down' },
-  expense: { bg: colors.expenseSoft, icon: 'arrow-up' },
+  expense: { bg: colors.surfaceMuted, icon: 'arrow-up' },
   transfer: { bg: colors.transferSoft, icon: 'swap-horizontal' },
 } as const;
 
@@ -30,6 +31,8 @@ export function TransactionItem({
   onPress,
   onTogglePaid,
 }: Props) {
+  // Largura mínima do texto, que cresce com a fonte e faz o valor descer de linha.
+  const { fontScale } = useWindowDimensions();
   const overdue = !transaction.paid && !isCardPurchase && transaction.date < todayISO();
   const sign = transaction.type === 'expense' ? '-' : transaction.type === 'income' ? '+' : '';
   const installment = transaction.installment
@@ -49,12 +52,12 @@ export function TransactionItem({
           accessibilityElementsHidden
         />
       </View>
-      <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={1}>
+      <View style={[styles.info, { minWidth: 130 * fontScale }]}>
+        <Text style={styles.title} numberOfLines={2}>
           {transaction.description}
           <Text style={styles.muted}>{installment}</Text>
         </Text>
-        <Text style={styles.muted} numberOfLines={1}>
+        <Text style={styles.muted} numberOfLines={2}>
           {formatDayMonth(transaction.date)}
           {categoryLabel ? ` · ${categoryLabel}` : ''}
           {accountName ? ` · ${accountName}` : ''}
@@ -70,7 +73,7 @@ export function TransactionItem({
           />
         </Text>
         {!isCardPurchase && transaction.type !== 'transfer' ? (
-          <Pressable onPress={onTogglePaid} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={onTogglePaid} style={styles.action}>
             <Text style={[styles.toggle, transaction.paid && styles.toggleDone]}>
               {transaction.paid ? `✓ ${paidLabel}` : `Marcar ${paidLabel.toLowerCase()}`}
             </Text>
@@ -84,6 +87,7 @@ export function TransactionItem({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: spacing.compact,
@@ -98,12 +102,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  info: { flex: 1, gap: 2 },
+  // Alinhados pelo topo: o valor fica na linha do título, apesar do botão mais alto.
+  info: { flex: 1, gap: 2, alignSelf: 'flex-start' },
   title: { ...typography.bodyStrong, color: colors.ink },
   muted: { ...typography.caption, color: colors.inkMuted },
-  overdue: { ...typography.label, color: colors.warning },
-  right: { alignItems: 'flex-end', gap: 2 },
-  amount: { ...typography.bodyStrong, fontWeight: '700' },
+  overdue: { ...typography.label, color: colors.expense },
+  right: { alignItems: 'flex-end', alignSelf: 'flex-start', marginLeft: 'auto' },
+  action: {
+    minHeight: touchTarget,
+    minWidth: touchTarget,
+    alignItems: 'flex-end',
+    paddingTop: 2,
+  },
+  amount: { ...typography.bodyStrong, fontFamily: fonts.extrabold },
   toggle: { ...typography.label, color: colors.primary },
   toggleDone: { color: colors.inkMuted },
 });

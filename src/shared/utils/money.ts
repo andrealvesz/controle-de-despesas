@@ -27,3 +27,15 @@ export function parseToCents(input: string): number | null {
   if (!Number.isFinite(value) || value < 0) return null;
   return Math.round(value * 100);
 }
+
+/**
+ * Limpa o que se digita num campo de valor: só números e uma vírgula, com até 2 casas.
+ * O ponto vira vírgula (teclados em inglês), salvo num valor colado como "1.234,56".
+ */
+export function sanitizeMoney(input: string): string {
+  let text = input.replace(/[^\d,.]/g, '');
+  const thousands = text.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(text);
+  text = text.replace(/\./g, thousands ? '' : ',');
+  const [reais, ...rest] = text.split(',');
+  return rest.length ? `${reais},${rest.join('').slice(0, 2)}` : reais;
+}

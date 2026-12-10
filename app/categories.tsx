@@ -6,8 +6,8 @@ import {
   useDeleteCategory,
   type CategoryKind,
 } from '@/features/categories';
-import { Button, Card, Chip, ChipRow, Field } from '@/shared/components';
-import { colors, spacing, typography } from '@/shared/theme';
+import { Button, Chip, ChipRow, Field, FormTop, HeroField } from '@/shared/components';
+import { colors, spacing, touchTarget, typography } from '@/shared/theme';
 
 export default function CategoriesScreen() {
   const { data: categories = [] } = useCategories();
@@ -27,58 +27,76 @@ export default function CategoriesScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Card style={styles.form}>
-        <Text style={styles.title}>Nova categoria</Text>
+    <ScrollView keyboardShouldPersistTaps="handled">
+      <FormTop>
         <ChipRow>
-          <Chip label="Despesa" selected={kind === 'expense'} onPress={() => setKind('expense')} />
-          <Chip label="Receita" selected={kind === 'income'} onPress={() => setKind('income')} />
+          <Chip
+            onNight
+            label="Despesa"
+            selected={kind === 'expense'}
+            onPress={() => setKind('expense')}
+          />
+          <Chip
+            onNight
+            label="Receita"
+            selected={kind === 'income'}
+            onPress={() => setKind('income')}
+          />
         </ChipRow>
-        <Field label="Nome" value={name} onChangeText={setName} />
+        <HeroField label="Nome" value={name} onChangeText={setName} placeholder="Ex.: Academia" />
+      </FormTop>
+
+      <View style={styles.content}>
         <Field label="Ícone (emoji)" value={icon} onChangeText={setIcon} maxLength={4} />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button title="Adicionar" onPress={save} />
-      </Card>
 
-      {(['expense', 'income'] as const).map((k) => (
-        <View key={k} style={styles.section}>
-          <Text style={styles.title}>{k === 'expense' ? 'Despesas' : 'Receitas'}</Text>
-          {categories
-            .filter((c) => c.kind === k)
-            .map((c) => (
-              <View key={c.id} style={styles.row}>
-                <Text style={styles.name}>
-                  {c.icon} {c.name}
-                </Text>
-                <Pressable
-                  onPress={() => remove.mutate(c.id)}
-                  hitSlop={8}
-                  accessibilityLabel={`Remover ${c.name}`}
-                >
-                  <Text style={styles.remove}>Remover</Text>
-                </Pressable>
-              </View>
-            ))}
-        </View>
-      ))}
+        {(['expense', 'income'] as const).map((k) => (
+          <View key={k} style={styles.section}>
+            <Text style={styles.title}>{k === 'expense' ? 'Despesas' : 'Receitas'}</Text>
+            {categories
+              .filter((c) => c.kind === k)
+              .map((c) => (
+                <View key={c.id} style={styles.row}>
+                  <Text style={styles.name}>
+                    {c.icon} {c.name}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => remove.mutate(c.id)}
+                    style={styles.action}
+                    accessibilityLabel={`Remover ${c.name}`}
+                  >
+                    <Text style={styles.remove}>Remover</Text>
+                  </Pressable>
+                </View>
+              ))}
+          </View>
+        ))}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md },
-  form: { gap: spacing.md },
   section: { gap: spacing.xs },
   title: { color: colors.ink, ...typography.heading },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    gap: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  name: { color: colors.ink, ...typography.body },
+  name: { color: colors.ink, flexShrink: 1, ...typography.body },
+  action: {
+    minHeight: touchTarget,
+    minWidth: touchTarget,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
   remove: { color: colors.expense, ...typography.caption },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
 });

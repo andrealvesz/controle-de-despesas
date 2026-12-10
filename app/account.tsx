@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import {
   AccountForm,
   useAccounts,
@@ -49,7 +49,7 @@ export default function AccountScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: existing ? 'Editar conta' : 'Nova conta' }} />
       <AccountForm
         key={existing?.id ?? 'new'}
@@ -57,11 +57,15 @@ export default function AccountScreen() {
         submitting={create.isPending || update.isPending}
         onSubmit={submit}
       />
-      {existing ? <Button title="Excluir conta" variant="danger" onPress={confirmDelete} /> : null}
+      {existing ? (
+        <View style={styles.footer}>
+          <Button title="Excluir conta" variant="danger" onPress={confirmDelete} />
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.md },
+  footer: { paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
 });

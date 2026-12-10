@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Button, Chip, ChipRow, Field } from '@/shared/components';
+import { Button, Chip, ChipRow, Field, FormTop, HeroField } from '@/shared/components';
 import { ACCOUNT_COLORS, colors, spacing, typography } from '@/shared/theme';
-import { parseToCents } from '@/shared/utils/money';
+import { parseToCents, sanitizeMoney } from '@/shared/utils/money';
 import {
   ACCOUNT_TYPE_LABELS,
   type Account,
   type AccountType,
   type NewAccountInput,
 } from '../types';
+import { ColorPicker } from './color-picker';
 
 type Props = {
   initial?: Account;
@@ -60,78 +61,66 @@ export function AccountForm({ initial, submitting, onSubmit }: Props) {
   };
 
   return (
-    <View style={styles.form}>
-      <Field label="Nome" value={name} onChangeText={setName} placeholder="Ex.: Nubank" />
-      <View style={styles.group}>
-        <Text style={styles.label}>Tipo</Text>
+    <View>
+      <FormTop>
         <ChipRow>
           {TYPES.map((t) => (
             <Chip
               key={t}
+              onNight
               label={ACCOUNT_TYPE_LABELS[t]}
               selected={t === type}
               onPress={() => setType(t)}
             />
           ))}
         </ChipRow>
-      </View>
-      {isCard ? (
-        <>
-          <Field
-            label="Dia de fechamento (1–28)"
-            value={closingDay}
-            onChangeText={setClosingDay}
-            keyboardType="number-pad"
-          />
-          <Field
-            label="Dia de vencimento (1–28)"
-            value={dueDay}
-            onChangeText={setDueDay}
-            keyboardType="number-pad"
-          />
-          <Field
-            label="Limite"
-            value={limit}
-            onChangeText={setLimit}
-            keyboardType="decimal-pad"
-            placeholder="0,00"
-          />
-        </>
-      ) : (
-        <Field
-          label="Saldo inicial"
-          value={balance}
-          onChangeText={setBalance}
+        <HeroField
+          key={isCard ? 'limit' : 'balance'}
+          label={isCard ? 'Limite' : 'Saldo inicial'}
+          prefix="R$"
+          value={isCard ? limit : balance}
+          onChangeText={(text) => (isCard ? setLimit : setBalance)(sanitizeMoney(text))}
           keyboardType="decimal-pad"
           placeholder="0,00"
         />
-      )}
-      <View style={styles.group}>
-        <Text style={styles.label}>Cor</Text>
-        <ChipRow>
-          {ACCOUNT_COLORS.map((c) => (
-            <Chip
-              key={c}
-              label={c === color ? '● ' + c : '○ ' + c}
-              selected={c === color}
-              onPress={() => setColor(c)}
+      </FormTop>
+
+      <View style={styles.form}>
+        <Field label="Nome" value={name} onChangeText={setName} placeholder="Ex.: Nubank" />
+        {isCard ? (
+          <>
+            <Field
+              label="Dia de fechamento (1–28)"
+              value={closingDay}
+              onChangeText={setClosingDay}
+              keyboardType="number-pad"
             />
-          ))}
-        </ChipRow>
+            <Field
+              label="Dia de vencimento (1–28)"
+              value={dueDay}
+              onChangeText={setDueDay}
+              keyboardType="number-pad"
+            />
+          </>
+        ) : null}
+        <View style={styles.group}>
+          <Text style={styles.label}>Cor</Text>
+          <ColorPicker value={color} onChange={setColor} />
+        </View>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <Button
+          title={initial ? 'Salvar alterações' : 'Criar conta'}
+          onPress={submit}
+          disabled={submitting}
+        />
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <Button
-        title={initial ? 'Salvar alterações' : 'Criar conta'}
-        onPress={submit}
-        disabled={submitting}
-      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { gap: spacing.md },
+  form: { padding: spacing.md, gap: spacing.md },
   group: { gap: spacing.xs },
   label: { color: colors.inkMuted, ...typography.label },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
 });

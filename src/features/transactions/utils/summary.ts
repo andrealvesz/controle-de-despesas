@@ -1,7 +1,7 @@
 import type { Account } from '@/features/accounts';
 import { lastDayOfMonth, monthKeyOf, type ISODate } from '@/shared/utils/date';
 import type { CategoryTotal, MonthSummary, Transaction, TransactionType } from '../types';
-import { accountBalanceCents } from './balances';
+import { accountBalanceCents, pendingCashTransactions } from './balances';
 
 const sum = (items: Transaction[]) => items.reduce((total, t) => total + t.amountCents, 0);
 
@@ -18,7 +18,6 @@ export function summarizeMonth(
   monthKey: string,
   today: ISODate,
 ): MonthSummary {
-  const cardIds = new Set(accounts.filter((a) => a.type === 'credit_card').map((a) => a.id));
   const inMonth = transactions.filter((t) => monthKeyOf(t.date) === monthKey);
   const incomes = inMonth.filter((t) => t.type === 'income');
   const expenses = inMonth.filter((t) => t.type === 'expense');
@@ -27,10 +26,9 @@ export function summarizeMonth(
     .filter((a) => a.type !== 'credit_card')
     .reduce((total, a) => total + accountBalanceCents(a, transactions), 0);
 
-  // Pendências que ainda vão mexer no saldo (cartões só afetam o saldo quando a fatura é paga).
   const endOfMonth = lastDayOfMonth(monthKey);
-  const pending = transactions.filter(
-    (t) => !t.paid && !cardIds.has(t.accountId) && t.type !== 'transfer' && t.date <= endOfMonth,
+  const pending = pendingCashTransactions(transactions, accounts).filter(
+    (t) => t.date <= endOfMonth,
   );
   const pendingIncome = sum(pending.filter((t) => t.type === 'income'));
   const pendingExpense = sum(pending.filter((t) => t.type === 'expense'));

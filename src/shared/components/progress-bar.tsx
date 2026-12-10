@@ -4,7 +4,7 @@ import { colors, radius } from '@/shared/theme';
 /** Barra de progresso: ratio 0..1+ ; cor muda por faixa (ok < 0.8 <= atenção < 1 <= estourou). */
 export function ProgressBar({ ratio }: { ratio: number }) {
   const clamped = Math.max(0, Math.min(ratio, 1));
-  const color = ratio >= 1 ? colors.expense : ratio >= 0.8 ? colors.warning : colors.income;
+  const color = ratio >= 1 ? colors.expense : ratio >= 0.8 ? colors.warning : colors.primary;
   return (
     <View
       accessibilityRole="progressbar"
