@@ -1,6 +1,6 @@
 # Plano: redesign visual "azul-noite"
 
-Status: **direção visual aprovada, revisada por engenharia e design; implementação não iniciada**. Mockups: `redesign-mockup.html` (conteúdo do Resumo), `redesign-headers.html` (cabeçalhos) e `redesign-tabs.html` (tabs). Onde divergirem, valem os dois últimos.
+Status: **implementado** (todas as tarefas abaixo marcadas). Mockups: `redesign-mockup.html` (conteúdo do Resumo), `redesign-headers.html` (cabeçalhos) e `redesign-tabs.html` (tabs). Onde divergirem, valem os dois últimos.
 
 ## Objetivo
 
@@ -363,7 +363,7 @@ Estimativas aproximadas.
 - [x] **T4 (P1, humano ~1d / CC ~30min)**: `ScreenHeader`, `MonthSelector` em divisórias, barra de tabs e barra de status. Origem: D1, F8. Verificar: no aparelho, com tela pequena.
 - [x] **T5 (P1, humano ~1d / CC ~30min)**: Resumo com linha do mês e "Vence a seguir". Origem: F2, F3. Verificar: três meses e modo privado.
 - [x] **T6 (P2, humano ~1d / CC ~40min)**: demais telas e formulários. Origem: F7, F8. Verificar: roteiro no aparelho.
-- [ ] **T7 (P2, humano ~15min / CC ~3min)**: atualizar README e o design system "Controle de Despesas". Origem: README, seção Design system.
+- [x] **T7 (P2, humano ~15min / CC ~3min)**: atualizar README e o design system "Controle de Despesas". Origem: README, seção Design system.
 
 ## Verificação das premissas
 | premise | claim | file:line receipt | verdict |
