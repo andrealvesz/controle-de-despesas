@@ -6,7 +6,7 @@ import type { TransactionType } from '../types';
 import { accountBalanceCents, availableLimitCents } from '../utils/balances';
 import { buildCsv } from '../utils/csv';
 import { dailyBalances } from '../utils/daily-balance';
-import { dueTransactions } from '../utils/due';
+import { dueInvoices, dueTransactions } from '../utils/due';
 import { invoiceForMonth, invoiceMonthToShow } from '../utils/invoice';
 import { categoryTotals, monthlyTotals, summarizeMonth } from '../utils/summary';
 import { useTransactions } from './use-transactions';
@@ -36,6 +36,16 @@ export function useDueTransactions(monthKey: string) {
   const { data: accounts = [] } = useAccounts();
   return useMemo(
     () => dueTransactions(transactions, accounts, monthKey, todayISO()),
+    [transactions, accounts, monthKey],
+  );
+}
+
+/** Faturas vencidas e a vencer no mês escolhido. */
+export function useDueInvoices(monthKey: string) {
+  const { data: transactions = [] } = useTransactions();
+  const { data: accounts = [] } = useAccounts();
+  return useMemo(
+    () => dueInvoices(transactions, accounts, monthKey, todayISO()),
     [transactions, accounts, monthKey],
   );
 }

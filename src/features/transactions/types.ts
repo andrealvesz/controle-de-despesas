@@ -68,4 +68,12 @@ export type Invoice = {
   transactions: Transaction[];
 };
 
+/** O que falta pagar de uma fatura de cartão. */
+export type OpenInvoice = {
+  cardId: string;
+  cardName: string;
+  dueDate: ISODate;
+  amountCents: number;
+};
+
 export type CategoryTotal = { categoryId: string | null; totalCents: number };

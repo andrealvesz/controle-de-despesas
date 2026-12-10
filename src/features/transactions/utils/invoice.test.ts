@@ -1,6 +1,11 @@
 import type { Account } from '@/features/accounts';
 import type { Transaction } from '../types';
-import { currentInvoiceMonthKey, invoiceForMonth, invoiceMonthToShow } from './invoice';
+import {
+  currentInvoiceMonthKey,
+  invoiceForMonth,
+  invoiceMonthToShow,
+  openInvoices,
+} from './invoice';
 
 const card: Account = {
   id: 'card',
@@ -118,5 +123,46 @@ describe('quanto falta pagar', () => {
 
   it('é zero quando a fatura já foi quitada', () => {
     expect(owed('2026-11', november, december, payment)).toBe(0);
+  });
+});
+
+describe('openInvoices', () => {
+  const owed = (dueDate: string, amountCents: number) => ({
+    cardId: 'card',
+    cardName: 'Cartão',
+    dueDate,
+    amountCents,
+  });
+  // Fecha dia 10, vence dia 17.
+  const november = purchase('novembro', '2026-11-01', 1_000);
+  const december = purchase('dezembro', '2026-12-01', 3_000);
+  const january = purchase('janeiro', '2026-12-11', 5_000);
+  const payment = (amountCents: number, paid = true): Transaction => ({
+    ...purchase('pagamento', '2026-12-14', amountCents),
+    type: 'transfer',
+    accountId: 'bank',
+    toAccountId: 'card',
+    paid,
+  });
+
+  it('separa o que falta por vencimento, inclusive faturas futuras', () => {
+    expect(openInvoices([card], [january, november, december])).toEqual([
+      owed('2026-11-17', 1_000),
+      owed('2026-12-17', 3_000),
+      owed('2027-01-17', 5_000),
+    ]);
+  });
+
+  it('o pagamento quita a mais antiga primeiro, mesmo que só em parte', () => {
+    expect(openInvoices([card], [november, december, payment(1_500)])).toEqual([
+      owed('2026-12-17', 2_500),
+    ]);
+    expect(openInvoices([card], [november, december, payment(4_000)])).toEqual([]);
+  });
+
+  it('um pagamento apenas agendado ainda não quita', () => {
+    expect(openInvoices([card], [november, payment(1_000, false)])).toEqual([
+      owed('2026-11-17', 1_000),
+    ]);
   });
 });
