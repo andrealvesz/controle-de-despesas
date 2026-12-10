@@ -4,3 +4,7 @@ dist/
 .env
 *.log
 expo-env.d.ts
+
+# Gerados por "expo prebuild"
+/ios
+/android

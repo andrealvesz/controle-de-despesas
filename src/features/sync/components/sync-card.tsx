@@ -1,4 +1,4 @@
-import { StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 import { useAuthStore } from '@/features/auth';
 import { Button, Card } from '@/shared/components';
 import { colors, spacing, typography } from '@/shared/theme';
@@ -15,11 +15,38 @@ const formatWhen = (ms: number) => {
 
 export function SyncCard({ onLoginPress }: { onLoginPress: () => void }) {
   const user = useAuthStore((s) => s.user);
+  const token = useAuthStore((s) => s.token);
   const lastSyncAt = useSyncStore((s) => s.lastSyncAt);
   const sync = useSync();
   const signOut = useSignOut();
 
-  if (!user) {
+  const leave = (force: boolean) =>
+    signOut.mutate(
+      { force },
+      {
+        onError: (error) =>
+          Alert.alert(
+            'Não foi possível sincronizar',
+            `${apiErrorMessage(error)}\n\nSe sair agora, o que ainda não foi enviado será perdido.`,
+            [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Sair e apagar', style: 'destructive', onPress: () => leave(true) },
+            ],
+          ),
+      },
+    );
+
+  const confirmSignOut = () =>
+    Alert.alert(
+      'Sair da conta?',
+      'Os dados deste aparelho serão apagados. A cópia na nuvem continua guardada.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Sair', style: 'destructive', onPress: () => leave(false) },
+      ],
+    );
+
+  if (!user || !token) {
     return (
       <Card style={styles.card}>
         <Text style={styles.title}>Sincronização</Text>
@@ -42,9 +69,14 @@ export function SyncCard({ onLoginPress }: { onLoginPress: () => void }) {
       <Button
         title={sync.isPending ? 'Sincronizando…' : 'Sincronizar agora'}
         onPress={() => sync.mutate()}
-        disabled={sync.isPending}
+        disabled={sync.isPending || signOut.isPending}
       />
-      <Button title="Sair da conta" variant="secondary" onPress={signOut} />
+      <Button
+        title={signOut.isPending ? 'Saindo…' : 'Sair da conta'}
+        variant="secondary"
+        onPress={confirmSignOut}
+        disabled={signOut.isPending}
+      />
     </Card>
   );
 }

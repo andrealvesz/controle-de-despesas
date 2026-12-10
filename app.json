@@ -2,7 +2,8 @@
   "expo": {
     "name": "Controle de Despesas",
     "slug": "controle-de-despesas",
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "icon": "./assets/icon.png",
     "scheme": "controle-de-despesas",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -21,7 +22,11 @@
           "faceIDPermission": "Use o Face ID para desbloquear o Controle de Despesas."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash.png", "backgroundColor": "#25335C", "imageWidth": 180 }
+      ]
     ],
     "experiments": {
       "typedRoutes": false
