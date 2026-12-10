@@ -1,9 +1,15 @@
 import type { Account } from '@/features/accounts';
 import { addDays, addMonthsToKey, monthKeyOf, type ISODate } from '@/shared/utils/date';
-import type { Invoice, Transaction } from '../types';
+import type { Invoice, OpenInvoice, Transaction } from '../types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const clampDay = (day: number) => Math.min(Math.max(day, 1), 28);
+
+const dueDateOf = (card: Account, monthKey: string): ISODate => {
+  const closing = clampDay(card.closingDay ?? 28);
+  const due = clampDay(card.dueDay ?? closing);
+  return `${due > closing ? monthKey : addMonthsToKey(monthKey, 1)}-${pad(due)}`;
+};
 
 const sum = (items: Transaction[]) => items.reduce((total, t) => total + t.amountCents, 0);
 
@@ -31,10 +37,8 @@ export function invoiceForMonth(
   monthKey: string,
 ): Invoice {
   const closing = clampDay(card.closingDay ?? 28);
-  const due = clampDay(card.dueDay ?? closing);
   const end = `${monthKey}-${pad(closing)}`;
   const start = addDays(`${addMonthsToKey(monthKey, -1)}-${pad(closing)}`, 1);
-  const dueKey = due > closing ? monthKey : addMonthsToKey(monthKey, 1);
 
   const upToEnd = purchasesOf(card, transactions).filter((t) => t.date <= end);
   const items = upToEnd.filter((t) => t.date >= start).sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -43,7 +47,7 @@ export function invoiceForMonth(
     monthKey,
     start,
     end,
-    dueDate: `${dueKey}-${pad(due)}`,
+    dueDate: dueDateOf(card, monthKey),
     totalCents: sum(items),
     outstandingCents: Math.max(0, sum(upToEnd) - creditOf(card, transactions)),
     transactions: items,
@@ -76,4 +80,33 @@ export function invoiceMonthToShow(
   if (!firstUnpaid) return current;
   const month = currentInvoiceMonthKey(card, firstUnpaid.date);
   return month < current ? month : current;
+}
+
+/**
+ * O que falta pagar de cada fatura, na data em que vence: é o que ainda vai sair das contas.
+ * Só pagamentos já feitos abatem, quitando primeiro as compras mais antigas.
+ */
+export function openInvoices(accounts: Account[], transactions: Transaction[]): OpenInvoice[] {
+  const paid = transactions.filter((t) => t.paid);
+  return accounts
+    .filter((a) => a.type === 'credit_card')
+    .flatMap((card) => {
+      let credit = creditOf(card, paid);
+      const byDueDate = new Map<ISODate, number>();
+      for (const purchase of purchasesOf(card, transactions).sort((a, b) =>
+        a.date.localeCompare(b.date),
+      )) {
+        const covered = Math.min(credit, purchase.amountCents);
+        credit -= covered;
+        if (covered === purchase.amountCents) continue;
+        const dueDate = dueDateOf(card, currentInvoiceMonthKey(card, purchase.date));
+        byDueDate.set(dueDate, (byDueDate.get(dueDate) ?? 0) + purchase.amountCents - covered);
+      }
+      return [...byDueDate].map(([dueDate, amountCents]) => ({
+        cardId: card.id,
+        cardName: card.name,
+        dueDate,
+        amountCents,
+      }));
+    });
 }

@@ -2,6 +2,7 @@ import type { Account } from '@/features/accounts';
 import { lastDayOfMonth, monthKeyOf, type ISODate } from '@/shared/utils/date';
 import type { CategoryTotal, MonthSummary, Transaction, TransactionType } from '../types';
 import { accountBalanceCents, pendingCashTransactions } from './balances';
+import { openInvoices } from './invoice';
 
 const sum = (items: Transaction[]) => items.reduce((total, t) => total + t.amountCents, 0);
 
@@ -33,6 +34,10 @@ export function summarizeMonth(
   const pendingIncome = sum(pending.filter((t) => t.type === 'income'));
   const pendingExpense = sum(pending.filter((t) => t.type === 'expense'));
 
+  const invoicesDueCents = openInvoices(accounts, transactions)
+    .filter((invoice) => invoice.dueDate <= endOfMonth)
+    .reduce((total, invoice) => total + invoice.amountCents, 0);
+
   const overdue = pending.filter((t) => t.date < today);
   const overdueExpense = overdue.filter((t) => t.type === 'expense');
   const overdueIncome = overdue.filter((t) => t.type === 'income');
@@ -46,7 +51,7 @@ export function summarizeMonth(
     paidIncomeCents: sum(incomes.filter((t) => t.paid)),
     paidExpenseCents: sum(expenses.filter((t) => t.paid)),
     balanceCents,
-    forecastCents: balanceCents + pendingIncome - pendingExpense,
+    forecastCents: balanceCents + pendingIncome - pendingExpense - invoicesDueCents,
     overdueCount: overdue.length,
     overdueExpenseCents: sum(overdueExpense),
     overdueIncomeCents: sum(overdueIncome),

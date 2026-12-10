@@ -77,7 +77,8 @@ describe('summarizeMonth', () => {
     expect(s.expenseCents).toBe(225_000);
     expect(s.paidExpenseCents).toBe(125_000);
     expect(s.balanceCents).toBe(100_000 + 400_000 - 100_000);
-    expect(s.forecastCents).toBe(400_000 + 10_000 - 60_000 - 40_000);
+    // a compra no cartão sai da conta quando a fatura vence, dia 17
+    expect(s.forecastCents).toBe(400_000 + 10_000 - 60_000 - 40_000 - 25_000);
     expect(s.overdueCount).toBe(1);
     expect(s.overdueExpenseCents).toBe(60_000);
   });
