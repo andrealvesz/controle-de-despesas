@@ -362,7 +362,7 @@ Estimativas aproximadas.
 - [x] **T3 (P1, humano ~3h / CC ~15min)**: cálculo do saldo diário com testes. Origem: F1, F2. Verificar: `npm test`.
 - [x] **T4 (P1, humano ~1d / CC ~30min)**: `ScreenHeader`, `MonthSelector` em divisórias, barra de tabs e barra de status. Origem: D1, F8. Verificar: no aparelho, com tela pequena.
 - [x] **T5 (P1, humano ~1d / CC ~30min)**: Resumo com linha do mês e "Vence a seguir". Origem: F2, F3. Verificar: três meses e modo privado.
-- [ ] **T6 (P2, humano ~1d / CC ~40min)**: demais telas e formulários. Origem: F7, F8. Verificar: roteiro no aparelho.
+- [x] **T6 (P2, humano ~1d / CC ~40min)**: demais telas e formulários. Origem: F7, F8. Verificar: roteiro no aparelho.
 - [ ] **T7 (P2, humano ~15min / CC ~3min)**: atualizar README e o design system "Controle de Despesas". Origem: README, seção Design system.
 
 ## Verificação das premissas

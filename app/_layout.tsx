@@ -34,6 +34,8 @@ export default function RootLayout() {
               headerTintColor: colors.onNight,
               headerTitleStyle: { fontFamily: fonts.extrabold },
               headerShadowVisible: false,
+              // Só a seta: o texto padrão seria o nome da rota anterior, "(tabs)".
+              headerBackButtonDisplayMode: 'minimal',
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
