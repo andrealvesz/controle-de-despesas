@@ -63,6 +63,8 @@ export type Invoice = {
   end: ISODate;
   dueDate: ISODate;
   totalCents: number;
+  /** Quanto falta pagar para quitar esta fatura (inclui as anteriores em aberto). */
+  outstandingCents: number;
   transactions: Transaction[];
 };
 

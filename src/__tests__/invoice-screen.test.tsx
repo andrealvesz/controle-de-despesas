@@ -5,8 +5,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { todayISO } from '@/shared/utils/date';
 import InvoiceScreen from '../../app/invoice';
 
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
   useLocalSearchParams: () => ({ cardId: 'card' }),
 }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -63,4 +64,21 @@ test('trocar de fatura muda as compras listadas', async () => {
 
   await fireEvent.press(screen.getByLabelText('Próxima fatura'));
   expect(screen.getByText('Mercado')).toBeTruthy();
+});
+
+test('"Pagar fatura" abre a transferência com o cartão e o valor em aberto', async () => {
+  await fireEvent.press(await screen.findByText('Pagar fatura'));
+
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/transaction',
+    params: { payCard: 'card', amount: '12345' },
+  });
+});
+
+test('não oferece pagamento numa fatura sem nada em aberto', async () => {
+  await screen.findByText('Mercado');
+
+  await fireEvent.press(screen.getByLabelText('Fatura anterior'));
+
+  expect(screen.queryByText('Pagar fatura')).toBeNull();
 });

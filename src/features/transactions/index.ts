@@ -9,7 +9,7 @@ export {
   useAccountBalances,
   useCategoryReport,
   useCsvBuilder,
-  useCurrentInvoiceMonth,
+  useDefaultInvoiceMonth,
   useDailyBalances,
   useDueTransactions,
   useInvoice,
@@ -35,3 +35,4 @@ export type {
   Transaction,
   TransactionType,
 } from './types';
+export { currentInvoiceMonthKey } from './utils/invoice';

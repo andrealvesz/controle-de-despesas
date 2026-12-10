@@ -7,7 +7,7 @@ import { accountBalanceCents, availableLimitCents } from '../utils/balances';
 import { buildCsv } from '../utils/csv';
 import { dailyBalances } from '../utils/daily-balance';
 import { dueTransactions } from '../utils/due';
-import { currentInvoiceMonthKey, invoiceForMonth } from '../utils/invoice';
+import { invoiceForMonth, invoiceMonthToShow } from '../utils/invoice';
 import { categoryTotals, monthlyTotals, summarizeMonth } from '../utils/summary';
 import { useTransactions } from './use-transactions';
 
@@ -66,11 +66,12 @@ export function useInvoice(cardId: string | undefined, monthKey: string) {
   );
 }
 
-/** Mês da fatura aberta hoje para o cartão informado. */
-export function useCurrentInvoiceMonth(cardId: string | undefined): string | undefined {
+/** Mês da fatura que a tela abre: a mais antiga em aberto, ou a atual. */
+export function useDefaultInvoiceMonth(cardId: string | undefined): string | undefined {
+  const { data: transactions = [] } = useTransactions();
   const { data: accounts = [] } = useAccounts();
   const card = accounts.find((a) => a.id === cardId);
-  return card ? currentInvoiceMonthKey(card, todayISO()) : undefined;
+  return card ? invoiceMonthToShow(card, transactions, todayISO()) : undefined;
 }
 
 export function useCategoryReport(monthKey: string, type: Exclude<TransactionType, 'transfer'>) {
