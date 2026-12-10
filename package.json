@@ -20,6 +20,8 @@
     "axios": "latest",
     "expo": "latest",
     "expo-constants": "latest",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-linking": "latest",
     "expo-local-authentication": "latest",
