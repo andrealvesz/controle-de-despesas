@@ -133,5 +133,5 @@ const styles = StyleSheet.create({
   form: { gap: spacing.md },
   group: { gap: spacing.xs },
   label: { color: colors.inkMuted, ...typography.label },
-  error: { color: colors.expense },
+  error: { ...typography.body, color: colors.expense },
 });

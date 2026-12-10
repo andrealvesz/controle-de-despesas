@@ -17,17 +17,16 @@ export type ChangedRecord = {
 async function readRaw<T>(key: string): Promise<T[] | null> {
   const raw = await AsyncStorage.getItem(PREFIX + key);
   if (raw === null) return null;
-  try {
-    return JSON.parse(raw) as T[];
-  } catch {
-    return null;
-  }
+  // Dado ilegível é erro, não coleção vazia: senão a próxima gravação o apagaria.
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error(`Coleção "${key}" ilegível`);
+  return parsed as T[];
 }
 
 const writeRaw = (key: string, items: unknown[]) =>
   AsyncStorage.setItem(PREFIX + key, JSON.stringify(items));
 
-/** Lê uma coleção JSON do armazenamento local. Retorna `fallback` se não existir. */
+/** Lê uma coleção JSON local. Retorna `fallback` se não existir e falha se estiver corrompida. */
 export async function readCollection<T>(key: string, fallback: T[] = []): Promise<T[]> {
   return (await readRaw<T>(key)) ?? fallback;
 }

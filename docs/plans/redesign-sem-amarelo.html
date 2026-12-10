@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mockup: cabeçalhos sem amarelo (dados fictícios)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 32px; background: #d9dade; color: #1B1F3B; font: 15px/1.45 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
+  main { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  .phone { width: 340px; height: 700px; border-radius: 32px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  header { background: #2B3FD6; color: #fff; padding: 22px 16px 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .bar svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.8; }
+  .say { margin: 18px 0 2px; opacity: .85; }
+  .big { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  .note { margin: 8px 0 16px; }
+  .note b { background: rgba(255,255,255,.18); color: #fff; padding: 3px 8px; border-radius: 6px; }
+  .note b.alert { background: #fff; color: #C22F2F; }
+  .months { display: flex; gap: 4px; }
+  .months span { flex: 1; text-align: center; padding: 9px 0; border-radius: 10px 10px 0 0; background: rgba(255,255,255,.14); }
+  .months span.on { background: #fff; color: #1B1F3B; font-weight: 800; }
+  .split { display: flex; gap: 3px; height: 10px; margin: 6px 0 20px; }
+  .search { background: #fff; color: #5b5f77; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  .body { padding: 16px; flex: 1; }
+  .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e6e7ee; }
+  .row small { display: block; color: #5b5f77; }
+  .in { color: #0A7A50; font-weight: 600; }
+  .over { color: #C22F2F; }
+  .meter { height: 8px; background: #e9eaf3; margin: 6px 0 2px; }
+  .meter i { display: block; height: 8px; background: #2B3FD6; }
+  .line { display: flex; align-items: flex-end; gap: 2px; height: 80px; }
+  .line i { flex: 1; background: #c3c9f3; }
+  .line i.past { background: #2B3FD6; }
+  .line i.today { background: #1B1F3B; }
+  nav { display: flex; border-top: 1px solid #e6e7ee; padding-bottom: 16px; }
+  nav span { flex: 1; text-align: center; font-size: 11px; font-weight: 600; color: #6b6f86; padding-top: 12px; border-top: 3px solid transparent; margin-top: -1px; }
+  nav span.on { color: #2B3FD6; border-top-color: #2B3FD6; }
+</style>
+</head>
+<body>
+<main id="screens"></main>
+<script>
+  const eye = '<svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const months = '<div class="months"><span>Out</span><span>Nov</span><span class="on">Dez</span><span>Jan</span></div>';
+  const row = (title, sub, value, cls) => '<div class="row"><span>' + title + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="' + (cls || '') + '">' + value + '</span></div>';
+  const budget = (name, spent, limit, text, cls) => '<div class="row" style="display:block"><b>' + name + '</b><div class="meter"><i style="width:' + Math.min(100, spent / limit * 100) + '%;' + (spent > limit ? 'background:#C22F2F' : '') + '"></i></div><span class="' + (cls || '') + '">' + text + '</span></div>';
+  const days = [600,5600,5200,4700,4100,3600,3240,3240,3240,1740,1740,1740,1740,1740,1640,1640,1640,1640,1640,1430,1430,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180];
+  const line = '<div class="line">' + days.map((v, i) => '<i class="' + (i < 6 ? 'past' : i === 6 ? 'today' : '') + '" style="height:' + v / 56 + '%"></i>').join('') + '</div>';
+
+  const screens = [
+    ['Resumo', 'Hoje você tem', 'R$ 3.240,00', '<div class="note">Fecha o mês com <b>R$ 1.180,00</b></div>' + months,
+      line + '<h3>Vence a seguir</h3>' + row('Aluguel', 'dia 10', '1.500,00') + row('Internet', 'dia 15', '99,90') + row('Energia', 'dia 20', '210,10')],
+    ['Lançamentos', 'Saiu em dezembro', 'R$ 3.820,00', '<div class="note">Entrou <b>R$ 5.000,00</b></div><div class="search">Buscar por descrição ou tag</div>' + months,
+      row('Mercado', '6 dez, Nubank', '312,40') + row('Farmácia', '5 dez, Carteira', '48,90') + row('Salário', '2 dez, Nubank', '+5.000,00', 'in') + row('Cinema', '1 dez, Nubank', '64,00')],
+    ['Contas', 'Nas suas contas', 'R$ 3.240,00', '<div class="split"><i style="flex:2100;background:#fff"></i><i style="flex:1000;background:#c3c9f3"></i><i style="flex:140;background:#9aa5ee"></i></div>',
+      row('Nubank', 'conta', '2.100,00') + row('Vale-refeição', 'benefício', '1.000,00') + row('Carteira', 'dinheiro', '140,00')],
+    ['Orçamentos', 'Ainda pode gastar', 'R$ 340,00', '<div class="note"><b class="alert">Lazer estourou</b></div>' + months,
+      budget('Lazer', 338, 300, 'Passou R$ 38,00', 'over') + budget('Transporte', 310, 400, 'Restam R$ 90,00') + budget('Mercado', 612, 900, 'Restam R$ 288,00')],
+    ['Relatórios', 'Sobrou em dezembro', 'R$ 1.180,00', '<div class="note">Maior gasto: <b>Moradia</b></div>' + months,
+      row('Moradia', '', '1.500,00') + row('Mercado', '', '612,00') + row('Lazer', '', '338,00') + row('Transporte', '', '310,00') + row('Outros', '', '1.060,00')],
+  ];
+
+  document.getElementById('screens').innerHTML = screens.map(([name, say, big, extra, body]) =>
+    '<section><h2>' + name + '</h2><div class="phone"><header><div class="bar"><span>' + name + '</span>' + eye + '</div>' +
+    '<div class="say">' + say + '</div><div class="big">' + big + '</div>' + extra + '</header>' +
+    '<div class="body">' + body + '</div><nav>' + screens.map(([n]) => '<span class="' + (n === name ? 'on' : '') + '">' + n + '</span>').join('') +
+    '</nav></div></section>').join('');
+</script>
+</body>
+</html>

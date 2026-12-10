@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MoneyText } from '@/features/settings';
 import { Card, ProgressBar } from '@/shared/components';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, fonts, spacing, typography } from '@/shared/theme';
 import type { BudgetProgress } from '../types';
 
 type Props = {
@@ -40,5 +40,5 @@ const styles = StyleSheet.create({
   remove: { ...typography.caption, color: colors.expense },
   muted: { ...typography.body, color: colors.inkMuted },
   exceeded: { color: colors.expense },
-  strong: { color: colors.ink, fontWeight: '600' },
+  strong: { color: colors.ink, fontFamily: fonts.semibold },
 });

@@ -6,12 +6,30 @@ import {
   TransactionItem,
   useLabels,
   useMonthStore,
+  useMonthSummary,
   useMonthTransactions,
   useTogglePaid,
+  useTransactions,
 } from '@/features/transactions';
-import { Button, Chip, ChipRow, EmptyState } from '@/shared/components';
+import { useAccounts } from '@/features/accounts';
+import { useCategories } from '@/features/categories';
+import { MoneyText, PrivacyButton } from '@/features/settings';
+import {
+  Button,
+  Chip,
+  ChipRow,
+  EmptyState,
+  HeaderNote,
+  ReadError,
+  ScreenHeader,
+  Skeleton,
+  SkeletonRows,
+  StatusStrip,
+  headerValueStyle,
+} from '@/shared/components';
 import { colors, radius, spacing, typography } from '@/shared/theme';
-import { todayISO } from '@/shared/utils/date';
+import { monthName, todayISO } from '@/shared/utils/date';
+import { readState } from '@/shared/utils/read-state';
 
 type Filter = 'all' | 'expense' | 'income' | 'pending';
 
@@ -27,7 +45,9 @@ export default function TransactionsScreen() {
   const monthKey = useMonthStore((s) => s.monthKey);
   const { data: transactions } = useMonthTransactions(monthKey);
   const labels = useLabels();
+  const read = readState(useTransactions(), useAccounts(), useCategories());
   const togglePaid = useTogglePaid();
+  const summary = useMonthSummary(monthKey);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
 
@@ -50,66 +70,112 @@ export default function TransactionsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <MonthSelector />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Buscar por descrição ou tag"
-          placeholderTextColor={colors.inkMuted}
-          style={styles.search}
-        />
-        <ChipRow>
-          {FILTERS.map((f) => (
-            <Chip
-              key={f.key}
-              label={f.label}
-              selected={f.key === filter}
-              onPress={() => setFilter(f.key)}
-            />
-          ))}
-        </ChipRow>
-      </View>
+      <StatusStrip />
       <FlatList
-        data={visible}
+        bounces={false}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <ScreenHeader
+              title="Lançamentos"
+              action={<PrivacyButton color={colors.onNight} />}
+              label={read.failed ? undefined : `Saiu em ${monthName(monthKey)}`}
+              value={
+                read.loading ? (
+                  <Skeleton onNight height={headerValueStyle.lineHeight} width="70%" />
+                ) : read.failed ? null : (
+                  <MoneyText
+                    cents={summary.expenseCents}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={headerValueStyle}
+                  />
+                )
+              }
+            >
+              {read.ready ? (
+                <HeaderNote prefix="Entrou">
+                  <MoneyText cents={summary.incomeCents} />
+                </HeaderNote>
+              ) : null}
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Buscar por descrição ou tag"
+                accessibilityLabel="Buscar por descrição ou tag"
+                placeholderTextColor={colors.inkMuted}
+                style={styles.search}
+              />
+              <MonthSelector />
+            </ScreenHeader>
+            <View style={styles.filters}>
+              <ChipRow>
+                {FILTERS.map((f) => (
+                  <Chip
+                    key={f.key}
+                    label={f.label}
+                    selected={f.key === filter}
+                    onPress={() => setFilter(f.key)}
+                  />
+                ))}
+              </ChipRow>
+            </View>
+          </View>
+        }
+        data={read.ready ? visible : []}
         keyExtractor={(t) => t.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <EmptyState title="Nenhum lançamento" hint="Toque em “Novo lançamento” para começar." />
+          <View style={styles.row}>
+            {read.failed ? (
+              <ReadError onRetry={read.retry} />
+            ) : read.loading ? (
+              <SkeletonRows count={5} />
+            ) : (
+              <EmptyState
+                title="Nenhum lançamento"
+                hint="Toque em “Novo lançamento” para começar."
+              />
+            )}
+          </View>
         }
         renderItem={({ item }) => (
-          <TransactionItem
-            transaction={item}
-            categoryLabel={labels.categoryLabel(item.categoryId)}
-            accountName={labels.accountName(item.accountId)}
-            isCardPurchase={labels.isCard(item.accountId)}
-            onPress={() => router.push({ pathname: '/transaction', params: { id: item.id } })}
-            onTogglePaid={() => togglePaid(item)}
-          />
+          <View style={styles.row}>
+            <TransactionItem
+              transaction={item}
+              categoryLabel={labels.categoryLabel(item.categoryId)}
+              accountName={labels.accountName(item.accountId)}
+              isCardPurchase={labels.isCard(item.accountId)}
+              onPress={() => router.push({ pathname: '/transaction', params: { id: item.id } })}
+              onTogglePaid={() => togglePaid(item)}
+            />
+          </View>
         )}
       />
-      <View style={styles.footer}>
-        <Text style={styles.footerHint}>Hoje: {today.split('-').reverse().join('/')}</Text>
-        <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
-      </View>
+      {read.ready ? (
+        <View style={styles.footer}>
+          <Text style={styles.footerHint}>Hoje: {today.split('-').reverse().join('/')}</Text>
+          <Button title="+ Novo lançamento" onPress={() => router.push('/transaction')} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
+  listHeader: { marginBottom: spacing.xs },
+  filters: { paddingHorizontal: spacing.md, paddingTop: spacing.compact },
+  row: { paddingHorizontal: spacing.md },
   search: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.compact,
-    paddingVertical: spacing.sm,
     ...typography.body,
+    minHeight: 44,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.compact,
+    marginTop: spacing.compact,
     color: colors.ink,
   },
-  list: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+  list: { paddingBottom: spacing.md },
   footer: {
     padding: spacing.md,
     gap: spacing.xs,

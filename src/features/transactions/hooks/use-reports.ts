@@ -5,6 +5,8 @@ import { addMonthsToKey, todayISO } from '@/shared/utils/date';
 import type { TransactionType } from '../types';
 import { accountBalanceCents, availableLimitCents } from '../utils/balances';
 import { buildCsv } from '../utils/csv';
+import { dailyBalances } from '../utils/daily-balance';
+import { dueTransactions } from '../utils/due';
 import { currentInvoiceMonthKey, invoiceForMonth } from '../utils/invoice';
 import { categoryTotals, monthlyTotals, summarizeMonth } from '../utils/summary';
 import { useTransactions } from './use-transactions';
@@ -14,6 +16,26 @@ export function useMonthSummary(monthKey: string) {
   const { data: accounts = [] } = useAccounts();
   return useMemo(
     () => summarizeMonth(transactions, accounts, monthKey, todayISO()),
+    [transactions, accounts, monthKey],
+  );
+}
+
+/** Saldo dia a dia no mês (realizado até hoje, previsto depois). */
+export function useDailyBalances(monthKey: string) {
+  const { data: transactions = [] } = useTransactions();
+  const { data: accounts = [] } = useAccounts();
+  return useMemo(
+    () => dailyBalances(transactions, accounts, monthKey, todayISO()),
+    [transactions, accounts, monthKey],
+  );
+}
+
+/** Atrasados e próximos vencimentos do mês escolhido. */
+export function useDueTransactions(monthKey: string) {
+  const { data: transactions = [] } = useTransactions();
+  const { data: accounts = [] } = useAccounts();
+  return useMemo(
+    () => dueTransactions(transactions, accounts, monthKey, todayISO()),
     [transactions, accounts, monthKey],
   );
 }

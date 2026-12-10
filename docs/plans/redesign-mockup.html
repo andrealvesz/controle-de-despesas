@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Resumo atual e proposto (dados fictícios)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 32px; background: #d9dade; color: #1b1f3b; font: 15px/1.45 -apple-system, system-ui, sans-serif; }
+  main { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  .phone { width: 360px; min-height: 740px; border-radius: 32px; overflow: hidden; padding: 24px 16px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+  .month { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+
+  .old { background: #F4F7F6; color: #12201D; }
+  .hero { background: #0B6B5F; color: #fff; border-radius: 20px; padding: 24px; }
+  .hero small { opacity: .82; display: block; font-size: 13px; }
+  .hero b.big { display: block; font-size: 32px; margin: 6px 0; }
+  .btn-old { background: #0B6B5F; color: #fff; border-radius: 12px; text-align: center; padding: 13px; font-weight: 600; margin: 16px 0; }
+  .item-old { padding: 12px 0; border-bottom: 1px solid #DFE7E4; }
+  .red { color: #B42318; font-weight: 700; }
+
+  .new { background: #fff; font-family: Archivo, sans-serif; }
+  .new .label { color: #5b5f77; }
+  .balance { font-size: 44px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .line { display: flex; align-items: flex-end; gap: 2px; height: 96px; margin-top: 20px; }
+  .line i { flex: 1; background: #2B3FD6; }
+  .line i.future { background: #c3c9f3; }
+  .line i.today { background: #1B1F3B; box-shadow: 0 0 0 3px #FFE45C; }
+  .axis { font-size: 12px; color: #5b5f77; margin: 6px 0 14px; }
+  mark { background: linear-gradient(transparent 45%, #FFE45C 45%); color: inherit; }
+  h3 { font-size: 17px; margin: 28px 0 4px; }
+  .due { display: grid; grid-template-columns: 34px 1fr auto; padding: 11px 0; border-bottom: 1px solid #e6e7ee; }
+  .due b { font-weight: 800; }
+  .totals { margin-top: 20px; }
+  .in { color: #0A7A50; font-weight: 600; }
+  .btn-new { background: #2B3FD6; color: #fff; border-radius: 8px; text-align: center; padding: 14px; font-weight: 600; margin-top: 24px; }
+
+  .phone { display: flex; flex-direction: column; min-height: 800px; padding-bottom: 0; }
+  .tabs { display: flex; margin: auto -16px 0; padding: 0 4px 18px; border-top: 1px solid #e6e7ee; background: #fff; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 9px; border-top: 3px solid transparent; margin-top: -1px; font-size: 11px; font-weight: 600; color: #6b6f86; }
+  .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .old .tab { color: #55655F; border-top-color: transparent; }
+  .old .tab.on { color: #0B6B5F; }
+  .new .tab.on { color: #2B3FD6; border-top-color: #2B3FD6; }
+  .tab.add { color: #1b1f3b; }
+  .tab.add span { width: 52px; height: 52px; margin-top: -24px; border-radius: 16px; background: #2B3FD6; color: #fff; font: 400 32px/50px Archivo, sans-serif; text-align: center; box-shadow: 0 0 0 5px #fff; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .top .name { font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+  .top .nav { display: flex; gap: 6px; }
+  .top .nav span { width: 40px; height: 40px; border: 1px solid #dcdde7; border-radius: 8px; display: grid; place-items: center; }
+  .top svg { width: 20px; height: 20px; fill: none; stroke: #1b1f3b; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .oldtop { display: flex; justify-content: space-between; margin: -24px -16px 8px; padding: 22px 16px 12px; background: #fff; font-weight: 700; font-size: 17px; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>Atual (aproximação do código)</h2>
+    <div class="phone old">
+      <div class="month"><span>‹</span><span>Dezembro 2026</span><span>›</span></div>
+      <div class="hero">
+        <small>Saldo atual</small><b class="big">R$ 3.240,00</b>
+        <small>Previsto para o fim do mês: <b>R$ 1.180,00</b></small>
+        <div class="row" style="margin:14px 0">
+          <div style="flex:1"><small>Receitas</small><b style="font-size:20px">R$ 5.000,00</b></div>
+          <div style="flex:1"><small>Despesas</small><b style="font-size:20px">R$ 3.820,00</b></div>
+        </div>
+        <small>Saúde financeira: <b>74/100 · Equilibrada</b></small>
+      </div>
+      <div class="btn-old">+ Novo lançamento</div>
+      <b>Últimos lançamentos</b>
+      <div class="item-old row"><span>Mercado</span><span class="red">-R$ 312,40</span></div>
+      <div class="item-old row"><span>Farmácia</span><span class="red">-R$ 48,90</span></div>
+      <div class="item-old row"><span>Salário</span><span style="color:#12713A;font-weight:700">+R$ 5.000,00</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Proposto</h2>
+    <div class="phone new">
+      <div class="month"><span>‹ Dezembro</span><span>›</span></div>
+      <div class="label">Hoje você tem</div>
+      <div class="balance">R$ 3.240,00</div>
+      <div class="line" id="line" role="img" aria-label="Saldo dia a dia em dezembro, terminando em R$ 1.180,00"></div>
+      <div class="row axis"><span>1</span><span>hoje, 7</span><span>31</span></div>
+      <div>Fecha o mês com <mark><b>R$ 1.180,00</b></mark></div>
+
+      <h3>Vence a seguir</h3>
+      <div class="due"><b>10</b><span>Aluguel</span><span>1.500,00</span></div>
+      <div class="due"><b>15</b><span>Internet</span><span>99,90</span></div>
+      <div class="due"><b>20</b><span>Energia</span><span>210,10</span></div>
+      <div class="due"><b>22</b><span>Academia, 3 de 12</span><span>250,00</span></div>
+
+      <div class="row totals"><span>Entrou <span class="in">5.000,00</span></span><span>Saiu <b>3.820,00</b></span></div>
+      <div class="btn-new">Novo lançamento</div>
+    </div>
+  </section>
+</main>
+<script>
+  // Saldos fictícios por dia; hoje = dia 7.
+  const days = [600,5600,5200,4700,4100,3600,3240,3240,3240,1740,1740,1740,1740,1740,1640,1640,1640,1640,1640,1430,1430,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180];
+  document.getElementById('line').append(...days.map((v, i) => {
+    const bar = document.createElement('i');
+    bar.style.height = (v / Math.max(...days)) * 100 + '%';
+    if (i === 6) bar.className = 'today';
+    if (i > 6) bar.className = 'future';
+    return bar;
+  }));
+
+  const icon = d => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+  const I = {
+    home: 'M4 11l8-7 8 7v9H4z', list: 'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',
+    wallet: 'M4 7h16v12H4zM4 7l12-3v3M16 13h1', gauge: 'M4 17a8 8 0 1 1 16 0M12 17l4-5',
+    chart: 'M5 20V11M12 20V5M19 20v-6', eye: 'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+    left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7'
+  };
+  const bar = items => '<div class="tabs">' + items.map(([label, name, cls]) =>
+    '<div class="tab ' + (cls || '') + '">' + (name ? icon(I[name]) : '<span>+</span>') + label + '</div>').join('') + '</div>';
+  const five = [['Resumo','home','on'],['Lançamentos','list'],['Contas','wallet'],['Orçamentos','gauge'],['Relatórios','chart']];
+  const four = [['Resumo','home','on'],['Lançamentos','list'],['Novo','','add'],['Contas','wallet'],['Análise','chart']];
+
+  const oldPhone = document.querySelector('.phone.old');
+  oldPhone.insertAdjacentHTML('afterbegin', '<div class="oldtop"><span></span><span>Resumo</span>' + '<span>👁</span></div>');
+  oldPhone.insertAdjacentHTML('beforeend', bar(five));
+
+  const a = document.querySelector('.phone.new');
+  a.querySelector('.month').outerHTML = '<div class="top"><span class="name">Dezembro</span><span class="nav"><span>' +
+    icon(I.left) + '</span><span>' + icon(I.right) + '</span><span>' + icon(I.eye) + '</span></span></div>';
+  const section = a.parentElement;
+  const sectionB = section.cloneNode(true);
+  a.insertAdjacentHTML('beforeend', bar(five));
+  section.querySelector('h2').textContent = 'Proposta A: 5 tabs, botão na tela';
+  sectionB.querySelector('h2').textContent = 'Proposta B: botão Novo no centro das tabs';
+  sectionB.querySelector('.btn-new').remove();
+  sectionB.querySelector('.phone').insertAdjacentHTML('beforeend', bar(four));
+  section.after(sectionB);
+</script>
+</body>
+</html>

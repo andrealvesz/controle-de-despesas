@@ -1,20 +1,39 @@
+import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
+import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
+import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo/800ExtraBold';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BiometricGate } from '@/features/settings';
 import { AutoSync } from '@/features/sync';
 import { queryClient } from '@/services/query-client';
-import { colors } from '@/shared/theme';
+import { colors, fonts } from '@/shared/theme';
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Archivo_400Regular,
+    Archivo_600SemiBold,
+    Archivo_800ExtraBold,
+  });
+  // As abas têm cabeçalho escuro; as demais telas, claro.
+  const onTabs = useSegments()[0] === '(tabs)';
+  // Se a fonte falhar, o app abre com a do sistema em vez de ficar travado.
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <BiometricGate>
-          <StatusBar style="dark" />
+          <StatusBar style={onTabs ? 'light' : 'dark'} />
           <AutoSync />
-          <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+          <Stack
+            screenOptions={{
+              contentStyle: { backgroundColor: colors.background },
+              headerTitleStyle: { fontFamily: fonts.extrabold },
+            }}
+          >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen
               name="transaction"

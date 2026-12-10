@@ -35,4 +35,4 @@ Veja `docs/adr/` (decisões) e `src/features/*` (uma pasta por funcionalidade: `
 
 ## Design system
 
-Os tokens (cores, tipografia, espaçamento, raios, sombra) vivem em `src/shared/theme/index.ts` e espelham o design system "Controle de Despesas". Altere nos dois lugares juntos. Componentes base: `Button`, `Chip`, `Field`, `Card`, `Banner`, `ProgressBar`. Valores monetários usam `MoneyText` (algarismos tabulares). Somente tema claro por enquanto.
+Os tokens (cores, tipografia, espaçamento, raios, sombra) vivem em `src/shared/theme/index.ts` e espelham o design system "Controle de Despesas". Altere nos dois lugares juntos. Componentes base: `Button`, `Chip`, `Field`, `Card`, `Banner`, `ProgressBar`. Valores monetários usam `MoneyText` (algarismos tabulares). A fonte é Archivo: use os tokens de `typography` ou `fonts`, nunca `fontWeight`. Somente tema claro por enquanto.

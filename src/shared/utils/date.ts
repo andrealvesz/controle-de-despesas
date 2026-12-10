@@ -75,6 +75,11 @@ export function monthLabel(key: string): string {
   return `${MONTHS[m - 1]} ${y}`;
 }
 
+/** Nome do mês em minúsculas, para frases: "Saiu em dezembro". */
+export function monthName(key: string): string {
+  return MONTHS[Number(key.split('-')[1]) - 1].toLowerCase();
+}
+
 export function shortMonthLabel(key: string): string {
   return MONTHS[Number(key.split('-')[1]) - 1].slice(0, 3);
 }

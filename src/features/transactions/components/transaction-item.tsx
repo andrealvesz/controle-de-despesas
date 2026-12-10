@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MoneyText } from '@/features/settings';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, fonts, radius, spacing, typography } from '@/shared/theme';
 import { formatDayMonth, todayISO } from '@/shared/utils/date';
 import type { Transaction } from '../types';
 
@@ -15,10 +15,11 @@ type Props = {
   onTogglePaid: () => void;
 };
 
-const AMOUNT_COLOR = { income: colors.income, expense: colors.expense, transfer: colors.transfer };
+// Despesa comum é neutra: o vermelho fica reservado para atraso.
+const AMOUNT_COLOR = { income: colors.income, expense: colors.ink, transfer: colors.transfer };
 const BUBBLE = {
   income: { bg: colors.incomeSoft, icon: 'arrow-down' },
-  expense: { bg: colors.expenseSoft, icon: 'arrow-up' },
+  expense: { bg: colors.surfaceMuted, icon: 'arrow-up' },
   transfer: { bg: colors.transferSoft, icon: 'swap-horizontal' },
 } as const;
 
@@ -101,9 +102,9 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: 2 },
   title: { ...typography.bodyStrong, color: colors.ink },
   muted: { ...typography.caption, color: colors.inkMuted },
-  overdue: { ...typography.label, color: colors.warning },
+  overdue: { ...typography.label, color: colors.expense },
   right: { alignItems: 'flex-end', gap: 2 },
-  amount: { ...typography.bodyStrong, fontWeight: '700' },
+  amount: { ...typography.bodyStrong, fontFamily: fonts.extrabold },
   toggle: { ...typography.label, color: colors.primary },
   toggleDone: { color: colors.inkMuted },
 });
