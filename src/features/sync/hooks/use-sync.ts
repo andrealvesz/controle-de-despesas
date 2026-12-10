@@ -1,23 +1,35 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAuthStore } from '@/features/auth';
 import { DEFAULT_CATEGORIES } from '@/features/categories';
+import { useSettingsStore } from '@/features/settings';
+import { clearLocalData } from '@/services/local-db';
 import { runSync } from '../services/sync-service';
 import { useSyncStore } from '../store/sync-store';
+
+let running: Promise<unknown> = Promise.resolve();
+
+/** Uma sincronização por vez, para uma não gravar por cima da outra (nem depois de sair). */
+function syncNow() {
+  const next = running
+    .catch(() => undefined)
+    .then(async () => {
+      if (!useAuthStore.getState().token) throw new Error('Entre na sua conta para sincronizar.');
+      const { cursor, lastPushAt } = useSyncStore.getState();
+      const result = await runSync({ cursor, lastPushAt }, { categories: DEFAULT_CATEGORIES });
+      useSyncStore.getState().markSynced(result.cursor, result.lastPushAt);
+      return result;
+    });
+  running = next;
+  return next;
+}
 
 /** Sincroniza agora. Após terminar, recarrega todos os dados da tela. */
 export function useSync() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      if (!useAuthStore.getState().token) throw new Error('Entre na sua conta para sincronizar.');
-      const { cursor, lastPushAt } = useSyncStore.getState();
-      return runSync({ cursor, lastPushAt }, { categories: DEFAULT_CATEGORIES });
-    },
-    onSuccess: ({ cursor, lastPushAt }) => {
-      useSyncStore.getState().markSynced(cursor, lastPushAt);
-      return queryClient.invalidateQueries();
-    },
+    mutationFn: syncNow,
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }
 
@@ -35,12 +47,21 @@ export function useAutoSync() {
   }, [token, mutate]);
 }
 
-/** Sai da conta e zera a posição de sincronização; os dados continuam no aparelho. */
+/**
+ * Sai da conta e apaga os dados do aparelho; a cópia na nuvem continua.
+ * Antes envia o que falta. Se o envio falhar, nada é apagado; `force` apaga assim mesmo.
+ */
 export function useSignOut() {
-  const clearSession = useAuthStore((s) => s.clearSession);
-  const reset = useSyncStore((s) => s.reset);
-  return useCallback(() => {
-    clearSession();
-    reset();
-  }, [clearSession, reset]);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ force = false }: { force?: boolean }) => {
+      if (force) await running.catch(() => undefined);
+      else await syncNow();
+      await clearLocalData();
+      useSyncStore.getState().reset();
+      useSettingsStore.getState().reset();
+      useAuthStore.getState().clearSession();
+      queryClient.removeQueries();
+    },
+  });
 }

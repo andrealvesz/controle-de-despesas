@@ -26,6 +26,7 @@
     "expo-linking": "latest",
     "expo-local-authentication": "latest",
     "expo-router": "latest",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "latest",
     "react": "19.3.0",
     "react-native": "latest",

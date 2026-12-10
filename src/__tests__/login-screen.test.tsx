@@ -47,9 +47,27 @@ test('cria a conta pela aba "Criar conta" e exige senha de 8 caracteres', async 
   expect(register).not.toHaveBeenCalled();
 
   await type('Senha', 'segredo123');
+  await type('Repetir senha', 'segredo124');
+  await fireEvent.press(screen.getByText('Criar minha conta'));
+
+  expect(screen.getByText('As senhas não são iguais.')).toBeTruthy();
+  expect(register).not.toHaveBeenCalled();
+
+  await type('Repetir senha', 'segredo123');
   await fireEvent.press(screen.getByText('Criar minha conta'));
 
   await waitFor(() =>
     expect(register).toHaveBeenCalledWith('Ana', 'ana@exemplo.com', 'segredo123'),
   );
+});
+
+test('o olho mostra e volta a esconder a senha digitada', async () => {
+  const hidden = () => screen.getByLabelText('Senha').props.secureTextEntry;
+  expect(hidden()).toBe(true);
+
+  await fireEvent.press(screen.getByLabelText('Mostrar o campo Senha'));
+  expect(hidden()).toBe(false);
+
+  await fireEvent.press(screen.getByLabelText('Ocultar o campo Senha'));
+  expect(hidden()).toBe(true);
 });

@@ -133,3 +133,9 @@ export async function applyRemoteChanges(
 export function newId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
+
+/** Apaga tudo o que o app guardou no aparelho. */
+export async function clearLocalData(): Promise<void> {
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.multiRemove(keys.filter((key) => key.startsWith(PREFIX)));
+}

@@ -39,11 +39,15 @@ Na aba Contas, "Importar dados de um arquivo". A importação só acrescenta o q
 }
 ```
 
-## Login e sincronização (opcional)
+## Login e sincronização
 
-O app funciona offline. Para usar em mais de um aparelho, suba a API (`controle-de-despesas-api`, SQLite),
-copie `.env.example` para `.env` e ajuste `EXPO_PUBLIC_API_URL` (no celular físico use o IP da sua máquina, não `localhost`; ele pode mudar quando a rede muda). Depois de editar o `.env`, reinicie com `npx expo start -c`.
-Depois, na aba Contas: "Entrar ou criar conta".
+Ao abrir, quem não tem um login ativo vê a tela de entrada: entrar, criar conta ou **usar sem conta** (os dados ficam só no aparelho, e dá para entrar depois, na aba Contas). A sessão dura 30 dias.
+
+**Sair da conta apaga os dados do aparelho.** Antes o app envia o que falta; se não conseguir, só apaga com uma segunda confirmação.
+
+A API fica no repositório `controle-de-despesas-api` (Postgres, publicada no Vercel). Copie `.env.example` para `.env` e ajuste `EXPO_PUBLIC_API_URL`. Depois de editar o `.env`, reinicie com `npx expo start -c`.
+
+A splash só aparece na versão instalada; no Expo Go ela não é usada.
 
 ## Como rodar
 
