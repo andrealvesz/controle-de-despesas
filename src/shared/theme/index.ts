@@ -63,6 +63,12 @@ export const typography = {
   label: { fontSize: 13, lineHeight: 16, fontFamily: fonts.semibold },
 } as const satisfies Record<string, TextStyle>;
 
+/** Campos de texto: sem `lineHeight`, que no iOS empurra e corta o texto. */
+export const inputText: TextStyle = { fontSize: 15, fontFamily: fonts.regular };
+
+/** Menor área de toque de um botão ou link. */
+export const touchTarget = 44;
+
 /** Algarismos tabulares: use em todo valor monetário para alinhar colunas. */
 export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
 

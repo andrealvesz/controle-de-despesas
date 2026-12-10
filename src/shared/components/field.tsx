@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, inputText, radius, spacing, typography } from '@/shared/theme';
 
 type Props = TextInputProps & { label: string; error?: string };
 
@@ -32,8 +32,9 @@ const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs },
   label: { ...typography.label, color: colors.inkMuted },
   input: {
-    ...typography.body,
+    ...inputText,
     minHeight: 48,
+    paddingVertical: spacing.compact,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderStrong,

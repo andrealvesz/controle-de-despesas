@@ -13,6 +13,9 @@ type HeroFieldProps = TextInputProps & {
   prefix?: string;
 };
 
+/** O texto em destaque tem 40 pt; acima disso não caberia na caixa de 64. */
+const MAX_SCALE = 1.2;
+
 /**
  * Campo em destaque, para usar dentro do `FormTop`.
  * O que se vê é um `Text`; o `TextInput` transparente por cima só recebe a digitação.
@@ -24,13 +27,18 @@ export function HeroField({ label, prefix, value, placeholder, ...rest }: HeroFi
     <View>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.row}>
-        {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
+        {prefix ? (
+          <Text maxFontSizeMultiplier={MAX_SCALE} style={styles.prefix}>
+            {prefix}
+          </Text>
+        ) : null}
         <View style={styles.box}>
           <Text
             // O leitor de tela lê o campo; este texto é só o desenho dele.
             accessibilityElementsHidden
             importantForAccessibility="no"
             numberOfLines={1}
+            maxFontSizeMultiplier={MAX_SCALE}
             ellipsizeMode="head"
             style={[styles.text, size, !value && styles.placeholder]}
           >
@@ -38,6 +46,7 @@ export function HeroField({ label, prefix, value, placeholder, ...rest }: HeroFi
           </Text>
           <TextInput
             accessibilityLabel={label}
+            maxFontSizeMultiplier={MAX_SCALE}
             accessibilityHint={placeholder}
             selectionColor={colors.onNight}
             value={value}

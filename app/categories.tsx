@@ -7,7 +7,7 @@ import {
   type CategoryKind,
 } from '@/features/categories';
 import { Button, Chip, ChipRow, Field, FormTop, HeroField } from '@/shared/components';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, spacing, touchTarget, typography } from '@/shared/theme';
 
 export default function CategoriesScreen() {
   const { data: categories = [] } = useCategories();
@@ -62,8 +62,9 @@ export default function CategoriesScreen() {
                     {c.icon} {c.name}
                   </Text>
                   <Pressable
+                    accessibilityRole="button"
                     onPress={() => remove.mutate(c.id)}
-                    hitSlop={8}
+                    style={styles.action}
                     accessibilityLabel={`Remover ${c.name}`}
                   >
                     <Text style={styles.remove}>Remover</Text>
@@ -85,11 +86,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    gap: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  name: { color: colors.ink, ...typography.body },
+  name: { color: colors.ink, flexShrink: 1, ...typography.body },
+  action: {
+    minHeight: touchTarget,
+    minWidth: touchTarget,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
   remove: { color: colors.expense, ...typography.caption },
   error: { ...typography.body, color: colors.expense },
 });

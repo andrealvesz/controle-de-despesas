@@ -27,7 +27,7 @@ import {
   StatusStrip,
   headerValueStyle,
 } from '@/shared/components';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, inputText } from '@/shared/theme';
 import { monthName, todayISO } from '@/shared/utils/date';
 import { readState } from '@/shared/utils/read-state';
 
@@ -167,8 +167,9 @@ const styles = StyleSheet.create({
   filters: { paddingHorizontal: spacing.md, paddingTop: spacing.compact },
   row: { paddingHorizontal: spacing.md },
   search: {
-    ...typography.body,
+    ...inputText,
     minHeight: 44,
+    paddingVertical: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     paddingHorizontal: spacing.compact,
