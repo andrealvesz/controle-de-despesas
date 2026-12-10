@@ -3,6 +3,7 @@
     "name": "Controle de Despesas",
     "slug": "controle-de-despesas",
     "version": "1.0.0",
+    "icon": "./assets/icon.png",
     "scheme": "controle-de-despesas",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
