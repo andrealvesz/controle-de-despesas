@@ -12,7 +12,7 @@ import {
   useTogglePaid,
 } from '@/features/transactions';
 import { Card, EmptyState } from '@/shared/components';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, spacing, touchTarget, typography } from '@/shared/theme';
 import { addMonthsToKey, formatDateBR, monthLabel } from '@/shared/utils/date';
 
 export default function InvoiceScreen() {
@@ -34,17 +34,19 @@ export default function InvoiceScreen() {
       <Text style={styles.cardName}>{card.name}</Text>
       <View style={styles.selector}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Fatura anterior"
           onPress={() => setSelectedKey(addMonthsToKey(monthKey, -1))}
-          hitSlop={12}
+          style={styles.arrow}
         >
           <Ionicons name="chevron-back" size={24} color={colors.ink} />
         </Pressable>
         <Text style={styles.month}>Fatura de {monthLabel(monthKey)}</Text>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Próxima fatura"
           onPress={() => setSelectedKey(addMonthsToKey(monthKey, 1))}
-          hitSlop={12}
+          style={styles.arrow}
         >
           <Ionicons name="chevron-forward" size={24} color={colors.ink} />
         </Pressable>
@@ -84,7 +86,13 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md },
   cardName: { ...typography.title, color: colors.ink },
   selector: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  month: { ...typography.heading, color: colors.ink },
+  month: { ...typography.heading, color: colors.ink, flexShrink: 1, textAlign: 'center' },
+  arrow: {
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   summary: { gap: spacing.xs },
   total: { ...typography.display, color: colors.expense },
   muted: { color: colors.inkMuted, ...typography.caption },

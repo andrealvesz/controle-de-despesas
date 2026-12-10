@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { MoneyText } from '@/features/settings';
 import { colors, fonts, spacing, typography } from '@/shared/theme';
 import { formatDayMonth } from '@/shared/utils/date';
@@ -19,6 +19,7 @@ const total = (items: Transaction[], type: Transaction['type']) =>
 
 /** "Vence a seguir": atrasados primeiro, depois os próximos do mês. */
 export function DueList({ overdue, upcoming, emptyText, onPress, onTogglePaid }: Props) {
+  const { fontScale } = useWindowDimensions();
   const toPay = total(overdue, 'expense');
   const toReceive = total(overdue, 'income');
   const hidden = upcoming.length - MAX_UPCOMING;
@@ -27,7 +28,11 @@ export function DueList({ overdue, upcoming, emptyText, onPress, onTogglePaid }:
     const verb = t.type === 'income' ? 'recebido' : 'pago';
     return (
       <View key={t.id} style={styles.row}>
-        <Pressable accessibilityRole="button" onPress={() => onPress(t.id)} style={styles.main}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onPress(t.id)}
+          style={[styles.main, { minWidth: 220 * fontScale }]}
+        >
           <Text style={[styles.date, late && styles.late]}>{formatDayMonth(t.date)}</Text>
           <View style={styles.info}>
             <Text style={styles.description}>
@@ -85,6 +90,7 @@ const styles = StyleSheet.create({
   summaryText: { ...typography.bodyStrong, color: colors.ink },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -103,7 +109,7 @@ const styles = StyleSheet.create({
   description: { ...typography.body, color: colors.ink },
   amount: { ...typography.bodyStrong, color: colors.ink },
   income: { color: colors.income },
-  action: { minHeight: 44, justifyContent: 'center' },
+  action: { minHeight: 44, justifyContent: 'center', marginLeft: 'auto' },
   actionText: { ...typography.label, color: colors.primary },
   more: { ...typography.caption, color: colors.inkMuted, paddingVertical: spacing.sm },
 });

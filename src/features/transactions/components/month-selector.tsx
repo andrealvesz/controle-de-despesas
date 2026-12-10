@@ -32,7 +32,11 @@ export function MonthSelector() {
             onPress={() => setMonthKey(key)}
             style={[styles.tab, selected && styles.selected]}
           >
-            <Text numberOfLines={1} style={[styles.text, selected && styles.selectedText]}>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+              style={[styles.text, selected && styles.selectedText]}
+            >
               {tabText(key)}
             </Text>
           </Pressable>

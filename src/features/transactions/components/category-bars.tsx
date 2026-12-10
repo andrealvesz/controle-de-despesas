@@ -33,9 +33,14 @@ export function CategoryBars({ items, color }: { items: Item[]; color: string })
 const styles = StyleSheet.create({
   list: { gap: spacing.md },
   item: { gap: spacing.xs },
-  header: { flexDirection: 'row', justifyContent: 'space-between' },
-  label: { color: colors.ink, ...typography.body },
-  value: { color: colors.ink, ...typography.bodyStrong },
+  header: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: spacing.sm,
+  },
+  label: { color: colors.ink, flexShrink: 1, ...typography.body },
+  value: { color: colors.ink, marginLeft: 'auto', ...typography.bodyStrong },
   track: {
     height: 8,
     backgroundColor: colors.border,

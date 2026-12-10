@@ -1,5 +1,14 @@
 import { useRouter } from 'expo-router';
-import { Alert, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  Alert,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Switch,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { ACCOUNT_TYPE_LABELS, BalanceSplit, useAccounts } from '@/features/accounts';
 import { useImport } from '@/features/backup';
 import { MoneyText, PrivacyButton, useSettingsStore } from '@/features/settings';
@@ -21,6 +30,7 @@ import { readState } from '@/shared/utils/read-state';
 
 export default function AccountsScreen() {
   const router = useRouter();
+  const { fontScale } = useWindowDimensions();
   const balances = useAccountBalances();
   const buildCsv = useCsvBuilder();
   const importData = useImport();
@@ -89,7 +99,7 @@ export default function AccountsScreen() {
                 <Card key={account.id} style={styles.account}>
                   <View style={styles.row}>
                     <View style={[styles.dot, { backgroundColor: account.color }]} />
-                    <View style={styles.flex}>
+                    <View style={[styles.flex, { minWidth: 130 * fontScale }]}>
                       <Text style={styles.name}>{account.name}</Text>
                       <Text style={styles.muted}>{ACCOUNT_TYPE_LABELS[account.type]}</Text>
                     </View>
@@ -148,11 +158,11 @@ export default function AccountsScreen() {
           <Text style={styles.section}>Ajustes</Text>
           <Card style={styles.settings}>
             <View style={styles.switchRow}>
-              <Text style={styles.name}>Ocultar valores</Text>
+              <Text style={styles.switchLabel}>Ocultar valores</Text>
               <Switch value={settings.privacyMode} onValueChange={settings.setPrivacyMode} />
             </View>
             <View style={styles.switchRow}>
-              <Text style={styles.name}>Bloqueio por biometria</Text>
+              <Text style={styles.switchLabel}>Bloqueio por biometria</Text>
               <Switch value={settings.biometricLock} onValueChange={settings.setBiometricLock} />
             </View>
           </Card>
@@ -180,16 +190,22 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md },
   account: { gap: spacing.sm },
   headerEnd: { paddingBottom: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   dot: { width: 14, height: 14, borderRadius: 7 },
   name: { color: colors.ink, ...typography.bodyStrong },
   muted: { color: colors.inkMuted, ...typography.caption },
   strong: { color: colors.ink, fontFamily: fonts.semibold },
-  right: { alignItems: 'flex-end' },
+  right: { alignItems: 'flex-end', marginLeft: 'auto' },
   balance: { color: colors.ink, ...typography.title },
   actions: { flexDirection: 'row', gap: spacing.sm },
   section: { ...typography.heading, color: colors.ink, marginTop: spacing.sm },
   settings: { gap: spacing.md },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  switchLabel: { color: colors.ink, flexShrink: 1, ...typography.bodyStrong },
 });
